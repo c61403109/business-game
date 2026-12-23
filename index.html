@@ -452,6 +452,79 @@
             currentQuoteIdx = (currentQuoteIdx + 1) % businessQuotes.length;
             document.getElementById('dailyQuoteText').textContent = businessQuotes[currentQuoteIdx];
         });
+
+        // 顯示右下角提示訊息
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        /* ==========================================
+           第二部分：商業決策實戰題庫與 Canvas 動態背景
+           ========================================== */
+        const quizQuestions = [
+            {
+                category: "行銷學 7P",
+                question: "一間連鎖咖啡廳導入「手機點餐免排隊」系統，大幅縮短顧客等待時間，這屬於行銷 7P 中的哪一項？",
+                options: ["Product（產品）", "Process（流程）", "Promotion（推廣）", "Price（價格）"],
+                answer: 1,
+                explanation: "Process（流程）指的是提供服務的機制與順暢度，點餐系統優化體驗即屬於流程改善。"
+            },
+            {
+                category: "SWOT 策略",
+                question: "企業在進行 SWOT 分析時，「競爭對手突然推出半價促銷活動」應該歸類在哪一項？",
+                options: ["Strengths（優勢）", "Weaknesses（劣勢）", "Opportunities（機會）", "Threats（威脅）"],
+                answer: 3,
+                explanation: "來自外部市場且對企業不利的因素（如競品降價、法規變動），屬於 Threats（威脅）。"
+            },
+            {
+                category: "領導管理",
+                question: "在《第五項修練》中，企業為了避免各部門「只顧眼前利益、忽略整體連鎖反應」，最需要培養哪一項能力？",
+                options: ["系統思考", "加強罰則", "削減行銷預算", "增加開會次數"],
+                answer: 0,
+                explanation: "系統思考能讓管理者看見各部門之間的連動關係，從根本解決問題而非治標不治本。"
+            },
+            {
+                category: "顧客關係經營",
+                question: "研究指出，開發一位新顧客的成本往往是留住舊顧客的 5 倍以上。下列哪項指標最能衡量顧客忠誠度？",
+                options: ["單日社群按讚數", "NPS（淨推薦值）", "網站總點擊次數", "員工人數"],
+                answer: 1,
+                explanation: "NPS（Net Promoter Score）透過詢問顧客「有多願意推薦給親友」，精準衡量忠誠度與口碑潛力。"
+            },
+            {
+                category: "人資管理",
+                question: "Netflix 在《零規則》中強調能維持高創新力與低官僚文化，最核心的前提是什麼？",
+                options: ["無上限發放獎金", "極高的「人才密度」與誠實回饋", "每天強制加班", "嚴格的打卡制度"],
+                answer: 1,
+                explanation: "只有當團隊充滿高績效的「人才密度」並鼓勵坦誠溝通時，公司才能減少繁瑣規定，實現自由與責任。"
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Canvas 動態背景設定
+        const container = document.getElementById('canvasContainer');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(45, Math.floor((canvas.width * canvas.height) / 12000));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: (Math.random() - 0.5) * 0.6,
+                    r: Math.random() * 2 + 1
+                });
             }
         }
 
