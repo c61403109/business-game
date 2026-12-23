@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <!-- 確保在手機與電腦上都能完美縮放顯示 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>商周商業洞察：知識接接樂與好書推薦</title>
+    <title>商周商業洞察：商業決策實戰挑戰與好書推薦</title>
     <!-- 引入 Tailwind CSS 讓我們可以快速做出美觀的現代化介面 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -13,13 +13,12 @@
             font-family: 'Inter', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
             background-color: #f4f6f9;
         }
-        /* Canvas 遊戲畫布樣式 */
+        /* Canvas 動態背景畫布樣式 */
         #gameCanvas {
-            touch-action: none; /* 防止手機滑動遊戲時螢幕跟著捲動 */
+            touch-action: none;
             background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
             border-radius: 1rem;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-            cursor: ew-resize;
         }
     </style>
 </head>
@@ -30,85 +29,120 @@
         <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-2">
             <div class="flex items-center gap-3">
                 <span class="bg-red-600 text-white font-bold px-2.5 py-1 rounded text-sm tracking-wider">BW 風格</span>
-                <h1 class="text-xl md:text-2xl font-bold tracking-tight">商業洞察：知識接接樂</h1>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight">商業洞察：實戰決策挑戰</h1>
             </div>
-            <p class="text-xs md:text-sm text-slate-300">玩遊戲測驗商業敏銳度，解鎖專屬好書推薦</p>
+            <p class="text-xs md:text-sm text-slate-300">完成 5 題商業決策，解鎖專屬購書折扣碼與推薦書單</p>
         </div>
     </header>
 
     <!-- 主要內容區 -->
     <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 space-y-8">
 
-        <!-- 區塊一：Canvas 互動遊戲區 -->
+        <!-- 區塊一：Canvas 互動測驗區 -->
         <section class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
-            <!-- 遊戲資訊列（分數、時間、控制按鈕） -->
+            <!-- 資訊列 -->
             <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
                 <div class="flex items-center gap-6">
                     <div>
-                        <span class="text-xs text-slate-500 block font-semibold">商業洞察分數</span>
-                        <span id="scoreDisplay" class="text-2xl font-bold text-indigo-600">0</span>
+                        <span class="text-xs text-slate-500 block font-semibold">商業決策得分</span>
+                        <span id="scoreDisplay" class="text-2xl font-bold text-indigo-600">0 / 100</span>
                     </div>
                     <div>
-                        <span class="text-xs text-slate-500 block font-semibold">剩餘時間</span>
-                        <span id="timeDisplay" class="text-2xl font-bold text-rose-600">30s</span>
+                        <span class="text-xs text-slate-500 block font-semibold">挑戰進度</span>
+                        <span id="progressDisplay" class="text-2xl font-bold text-slate-700">第 0 / 5 題</span>
                     </div>
                 </div>
                 <div class="flex gap-2">
                     <button id="startBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition transform active:scale-95">
-                        開始挑戰
+                        開始測驗
                     </button>
                 </div>
             </div>
 
-            <!-- 遊戲畫布容器（會自動適應螢幕寬度） -->
-            <div id="canvasContainer" class="relative w-full h-[380px] md:h-[420px]">
-                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+            <!-- 畫布容器（Canvas 負責動態商業背景，上層為實戰情境問答介面） -->
+            <div id="canvasContainer" class="relative w-full min-h-[420px] md:min-h-[440px]">
+                <canvas id="gameCanvas" class="w-full h-full block absolute inset-0"></canvas>
 
-                <!-- 遊戲開始前的遮罩提示 -->
-                <div id="startOverlay" class="absolute inset-0 bg-slate-900/75 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
-                    <h2 class="text-2xl md:text-3xl font-bold mb-2">選擇你的商業挑戰主題</h2>
-                    <p class="text-slate-200 mb-4 max-w-md text-xs md:text-sm">
-                        左右移動滑鼠（或手指滑動）接住 <span class="text-emerald-400 font-bold">正確的商業要素</span> 加分，<br>
-                        避開 <span class="text-rose-400 font-bold">錯誤或干擾項</span>！
+                <!-- 開始前的遮罩 -->
+                <div id="startOverlay" class="relative z-10 w-full h-full min-h-[420px] md:min-h-[440px] bg-slate-900/75 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
+                    <span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-3 py-1 rounded-full mb-3 tracking-wider">
+                        🎁 完成挑戰即可解鎖專屬購書折扣碼
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-bold mb-3">商業決策實戰挑戰</h2>
+                    <p class="text-slate-200 mb-6 max-w-lg text-sm md:text-base leading-relaxed">
+                        精選 5 道真實企業經營情境（涵蓋行銷 7P、SWOT 策略與領導管理）。<br>
+                        測驗你的商業判斷力，答對越多，解鎖的<span class="text-amber-400 font-bold">購書折扣</span>越高！
                     </p>
-                    <!-- 商業主題選擇按鈕群 -->
-                    <div id="topicSelector" class="flex flex-wrap justify-center gap-2 mb-6">
-                        <button type="button" data-topic="7p" class="topic-btn bg-indigo-600 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full border-2 border-indigo-400 shadow transition">
-                            行銷學 7P
-                        </button>
-                        <button type="button" data-topic="swot" class="topic-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-bold px-4 py-2 rounded-full border-2 border-slate-600 transition">
-                            SWOT 策略
-                        </button>
-                        <button type="button" data-topic="trend" class="topic-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-bold px-4 py-2 rounded-full border-2 border-slate-600 transition">
-                            綜合商業趨勢
-                        </button>
-                    </div>
-                    <button id="overlayStartBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-lg text-lg transition transform hover:scale-105">
-                        立即開始 (30秒)
+                    <button id="overlayStartBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-10 rounded-full shadow-lg text-lg transition transform hover:scale-105">
+                        立即開始挑戰
                     </button>
                 </div>
 
-                <!-- 遊戲結束後的結算彈窗（取代 alert） -->
-                <div id="resultModal" class="hidden absolute inset-0 bg-slate-900/85 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
-                    <span class="text-sm uppercase tracking-widest text-amber-400 font-bold mb-1">挑戰結束</span>
-                    <h2 id="resultTitle" class="text-2xl md:text-3xl font-bold mb-2">商業新星</h2>
-                    <p class="text-lg mb-4">你的最終分數：<span id="finalScore" class="text-amber-400 font-bold text-2xl">0</span> 分</p>
-                    <p id="resultDesc" class="text-slate-200 text-sm md:text-base max-w-md mb-6 bg-white/10 p-4 rounded-xl">
+                <!-- 測驗進行中介面 -->
+                <div id="quizOverlay" class="hidden relative z-10 w-full min-h-[420px] md:min-h-[440px] bg-slate-900/80 backdrop-blur-sm rounded-2xl flex flex-col justify-between text-white p-5 md:p-8">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="questionCategory" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                行銷學 7P
+                            </span>
+                            <span id="questionNumber" class="text-xs text-slate-300 font-semibold">Q1 / 5</span>
+                        </div>
+                        <h3 id="questionText" class="text-lg md:text-xl font-bold leading-snug mb-5">
+                            題目載入中...
+                        </h3>
+                        <!-- 選項區 -->
+                        <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+                            <!-- 由 JavaScript 動態產生 -->
+                        </div>
+                    </div>
+
+                    <!-- 即時商業解析與下一題按鈕 -->
+                    <div id="feedbackBox" class="hidden mt-5 bg-white/10 border border-white/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-sm leading-relaxed">
+                            <span id="feedbackTitle" class="font-bold mr-1"></span>
+                            <span id="feedbackText" class="text-slate-200"></span>
+                        </div>
+                        <button id="nextBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-lg whitespace-nowrap text-sm transition">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 結算與折扣碼領取彈窗 -->
+                <div id="resultModal" class="hidden relative z-10 w-full min-h-[420px] md:min-h-[440px] bg-slate-900/90 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
+                    <span class="text-xs uppercase tracking-widest text-amber-400 font-bold mb-1">挑戰完成 • 專屬獎勵已解鎖</span>
+                    <h2 id="resultTitle" class="text-2xl md:text-3xl font-bold mb-2">頂尖商業決策者</h2>
+                    <p class="text-base md:text-lg mb-4">你的最終得分：<span id="finalScore" class="text-amber-400 font-bold text-2xl">0</span> / 100 分</p>
+
+                    <!-- 專屬折扣碼卡片 -->
+                    <div class="bg-gradient-to-r from-amber-500/20 to-red-500/20 border-2 border-dashed border-amber-400/70 rounded-2xl px-6 py-4 mb-5 w-full max-w-md">
+                        <p id="discountLabel" class="text-xs md:text-sm text-amber-300 font-bold mb-1">恭喜解鎖！購書現享 85 折</p>
+                        <div class="flex items-center justify-center gap-3 mt-2">
+                            <span id="couponCode" class="text-2xl md:text-3xl font-mono font-extrabold tracking-widest text-white select-all">
+                                BWVIP85
+                            </span>
+                            <button id="copyCouponBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg transition">
+                                複製折扣碼
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="resultDesc" class="text-slate-200 text-xs md:text-sm max-w-md mb-6 leading-relaxed">
                         評語載入中...
                     </p>
                     <div class="flex flex-wrap gap-3 justify-center">
                         <button id="restartBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
-                            再玩一次
+                            重新挑戰
                         </button>
                         <a href="#booksSection" id="goToBooksBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
-                            查看推薦書單 ↓
+                            前往推薦書單使用 ↓
                         </a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 區塊二：精選商業週刊好書推薦與購買區 -->
+        <!-- 區塊二：精選商業好書推薦與購買區 -->
         <section id="booksSection" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -322,278 +356,263 @@
         }
 
         /* ==========================================
-           第二部分：Canvas 互動遊戲核心邏輯
+           第二部分：Canvas 動態背景 + 實戰商業決策問答核心邏輯
            ========================================== */
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const container = document.getElementById('canvasContainer');
 
-        // 遊戲狀態變數
-        let isPlaying = false;
-        let score = 0;
-        let timeLeft = 30;
-        let animationId;
-        let timerInterval;
-        let spawnTimer = 0;
-
-        // 玩家（商業靈感接收籃）
-        const player = {
-            x: 0,
-            y: 0,
-            width: 90,
-            height: 22,
-            color: '#f59e0b'
-        };
-
-        // 掉落物陣列
-        let items = [];
-
-        // 多主題商業知識題庫
-        const gameTopics = {
-            '7p': {
-                name: '行銷學 7P',
-                platformLabel: '7P 行銷箱',
-                items: [
-                    { label: 'Product 產品', score: 15, color: '#10b981', speed: 3.2 },
-                    { label: 'Price 價格', score: 15, color: '#38bdf8', speed: 3.4 },
-                    { label: 'Place 通路', score: 15, color: '#a78bfa', speed: 3.5 },
-                    { label: 'Promotion 推廣', score: 15, color: '#fbbf24', speed: 3.8 },
-                    { label: 'People 人員', score: 20, color: '#34d399', speed: 4.0 },
-                    { label: 'Process 流程', score: 20, color: '#60a5fa', speed: 4.2 },
-                    { label: 'Physical 展示', score: 20, color: '#c084fc', speed: 4.4 },
-                    { label: '❌ 盲目降價', score: -15, color: '#f43f5e', speed: 3.5 },
-                    { label: '❌ 囤貨積壓', score: -15, color: '#fb7185', speed: 3.2 },
-                    { label: '❌ 忽略客訴', score: -10, color: '#f43f5e', speed: 3.0 }
-                ]
+        // 實戰商業決策題庫（涵蓋行銷 7P、SWOT、領導管理、顧客關係）
+        const quizQuestions = [
+            {
+                category: "行銷學 7P",
+                question: "一間主打高單價的咖啡品牌，為了提升顧客在店內的整體感受，決定重新設計門市裝潢、播放輕音樂並優化外帶杯材質。這屬於行銷 7P 中的哪一項？",
+                options: [
+                    "Physical Evidence（有形展示）",
+                    "Process（流程）",
+                    "Place（通路）",
+                    "Promotion（推廣）"
+                ],
+                answer: 0,
+                explanation: "有形展示（Physical Evidence）包含實體環境、裝潢、包裝等能讓顧客「看得到、摸得到」的品牌質感線索。"
             },
-            'swot': {
-                name: 'SWOT 策略分析',
-                platformLabel: '策略雷達',
-                items: [
-                    { label: 'S 內部優勢', score: 15, color: '#10b981', speed: 3.4 },
-                    { label: 'W 內部劣勢', score: 15, color: '#f59e0b', speed: 3.5 },
-                    { label: 'O 外部機會', score: 20, color: '#38bdf8', speed: 3.8 },
-                    { label: 'T 外部威脅', score: 20, color: '#a78bfa', speed: 4.0 },
-                    { label: '❌ 憑直覺猜', score: -15, color: '#f43f5e', speed: 3.4 },
-                    { label: '❌ 拒絕改變', score: -15, color: '#fb7185', speed: 3.2 }
-                ]
+            {
+                category: "SWOT 策略分析",
+                question: "某台灣軟體公司觀察到「政府即將針對中小企業發放數位轉型補助」，這在 SWOT 分析中應歸類為哪一個象限？",
+                options: [
+                    "S（內部優勢 Strength）",
+                    "W（內部劣勢 Weakness）",
+                    "O（外部機會 Opportunity）",
+                    "T（外部威脅 Threat）"
+                ],
+                answer: 2,
+                explanation: "政府政策補助屬於企業外部環境帶來的有利條件，因此歸類為「O（外部機會）」。"
             },
-            'trend': {
-                name: '綜合商業趨勢',
-                platformLabel: '商業視野',
-                items: [
-                    { label: '💡 靈感', score: 10, color: '#10b981', speed: 3.2 },
-                    { label: '📈 趨勢', score: 15, color: '#38bdf8', speed: 3.8 },
-                    { label: '💰 財富', score: 20, color: '#fbbf24', speed: 4.5 },
-                    { label: '📉 拖延', score: -15, color: '#f43f5e', speed: 3.5 },
-                    { label: '⚠️ 盲從', score: -10, color: '#fb7185', speed: 3.0 }
-                ]
+            {
+                category: "顧客關係經營",
+                question: "根據商業研究，開發一位新客戶的成本，通常是維持一位舊客戶成本的數倍。若想提升舊客回購率，下列哪項指標最值得追蹤？",
+                options: [
+                    "網頁單純點擊數（Clicks）",
+                    "顧客終身價值（CLV）與留存率",
+                    "社群粉專按讚數",
+                    "員工平均加班時數"
+                ],
+                answer: 1,
+                explanation: "顧客終身價值（Customer Lifetime Value）能精準衡量一位顧客長期為企業帶來的總貢獻。"
+            },
+            {
+                category: "領導管理",
+                question: "你的團隊裡有一位資深且能力極強的員工，但近期對新專案明顯缺乏熱情。依據情境領導理論，你最適合採取哪種方式？",
+                options: [
+                    "微管理，每天盯著他的每個步驟",
+                    "直接忽略他，把工作全部分配給別人",
+                    "多傾聽並賦予他決策參與感（支持型領導）",
+                    "只發送 Email 給出更嚴厲的 KPI 警告"
+                ],
+                answer: 2,
+                explanation: "能力高但意願下降的成員，最需要的是被尊重、了解卡關原因並重新點燃參與感，而非微管理。"
+            },
+            {
+                category: "行銷策略",
+                question: "當市場上已經有多家強大競爭者時，品牌最核心的突圍關鍵是什麼？",
+                options: [
+                    "全面降價到比對手都便宜",
+                    "模仿龍頭品牌的廣告與視覺設計",
+                    "在消費者心智中佔領獨特且明確的「定位」",
+                    "一口氣推出 20 種完全不同的副產品"
+                ],
+                answer: 2,
+                explanation: "如經典商管書《定位》所說，行銷不是產品的戰爭，而是「心智認知」的戰爭，找到差異化才能擺脫價格戰。"
             }
-        };
+        ];
 
-        let currentTopicKey = '7p'; // 預設主題為行銷學 7P
-        let itemTypes = gameTopics[currentTopicKey].items;
+        // 測驗狀態變數
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
 
-        // 動態調整 Canvas 大小以符合各種螢幕
+        // Canvas 動態背景粒子（讓畫面保持高級的科技與商業視覺感）
+        let particles = [];
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 32; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    r: Math.random() * 2.5 + 1
+                });
+            }
+        }
+
         function resizeCanvas() {
             const rect = container.getBoundingClientRect();
             canvas.width = rect.width;
             canvas.height = rect.height;
-            player.y = canvas.height - 45;
-            if (player.x === 0 || player.x > canvas.width - player.width) {
-                player.x = (canvas.width - player.width) / 2;
-            }
+            initParticles();
         }
 
-        // 監聽滑鼠移動
-        canvas.addEventListener('mousemove', (e) => {
-            if (!isPlaying) return;
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            player.x = Math.max(0, Math.min(canvas.width - player.width, mouseX - player.width / 2));
-        });
-
-        // 監聽手機觸控滑動
-        canvas.addEventListener('touchmove', (e) => {
-            if (!isPlaying) return;
-            e.preventDefault();
-            const rect = canvas.getBoundingClientRect();
-            const touchX = e.touches[0].clientX - rect.left;
-            player.x = Math.max(0, Math.min(canvas.width - player.width, touchX - player.width / 2));
-        }, { passive: false });
-
-        // 產生一個新的掉落物（加寬方塊以容納 7P 與 SWOT 專有名詞）
-        function spawnItem() {
-            const type = itemTypes[Math.floor(Math.random() * itemTypes.length)];
-            const boxWidth = type.label.length > 6 ? 116 : 86;
-            items.push({
-                x: Math.random() * Math.max(20, canvas.width - boxWidth - 20) + 10,
-                y: -30,
-                width: boxWidth,
-                height: 30,
-                ...type
-            });
-        }
-
-        // 繪製遊戲畫面
-        function draw() {
-            // 清空畫布
+        function animateBackground() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 繪製背景網格裝飾（增添科技與商業感）
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            // 背景細微連線網路
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
             ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += 40) {
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.45)';
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
-                ctx.stroke();
-            }
-
-            // 繪製玩家接收平台
-            ctx.fillStyle = player.color;
-            ctx.beginPath();
-            ctx.roundRect(player.x, player.y, player.width, player.height, 10);
-            ctx.fill();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(gameTopics[currentTopicKey].platformLabel, player.x + player.width / 2, player.y + 15);
-
-            // 繪製所有掉落物
-            items.forEach(item => {
-                ctx.fillStyle = item.color;
-                ctx.beginPath();
-                ctx.roundRect(item.x, item.y, item.width, item.height, 8);
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(item.label, item.x + item.width / 2, item.y + 19);
-            });
-        }
-
-        // 更新遊戲邏輯
-        function update() {
-            if (!isPlaying) return;
-
-            spawnTimer++;
-            if (spawnTimer > 38) { // 控制掉落頻率
-                spawnItem();
-                spawnTimer = 0;
-            }
-
-            // 移動每個掉落物並檢查碰撞
-            for (let i = items.length - 1; i >= 0; i--) {
-                const item = items[i];
-                item.y += item.speed;
-
-                // 檢查是否被玩家接住
-                const hitPlayer = (
-                    item.y + item.height >= player.y &&
-                    item.y <= player.y + player.height &&
-                    item.x + item.width >= player.x &&
-                    item.x <= player.x + player.width
-                );
-
-                if (hitPlayer) {
-                    score += item.score;
-                    document.getElementById('scoreDisplay').textContent = score;
-                    items.splice(i, 1);
-                    continue;
-                }
-
-                // 如果掉出畫面底部就移除
-                if (item.y > canvas.height) {
-                    items.splice(i, 1);
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 110) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
                 }
             }
-
-            draw();
-            animationId = requestAnimationFrame(update);
+            requestAnimationFrame(animateBackground);
         }
 
-        // 開始遊戲
+        // 開始測驗
         function startGame() {
-            isPlaying = true;
+            currentIndex = 0;
             score = 0;
-            timeLeft = 30;
-            items = [];
-            spawnTimer = 0;
+            answered = false;
 
-            document.getElementById('scoreDisplay').textContent = score;
-            document.getElementById('timeDisplay').textContent = timeLeft + 's';
+            document.getElementById('scoreDisplay').textContent = '0 / 100';
+            document.getElementById('progressDisplay').textContent = `第 1 / ${quizQuestions.length} 題`;
+            document.getElementById('startBtn').textContent = '重新測驗';
+
             document.getElementById('startOverlay').classList.add('hidden');
             document.getElementById('resultModal').classList.add('hidden');
-            document.getElementById('startBtn').textContent = '重新開始';
+            document.getElementById('quizOverlay').classList.remove('hidden');
 
-            resizeCanvas();
-
-            // 倒數計時器
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                document.getElementById('timeDisplay').textContent = timeLeft + 's';
-                if (timeLeft <= 0) {
-                    endGame();
-                }
-            }, 1000);
-
-            cancelAnimationFrame(animationId);
-            update();
+            renderQuestion();
         }
 
-        // 結束遊戲並顯示推薦結果
-        function endGame() {
-            isPlaying = false;
-            clearInterval(timerInterval);
-            cancelAnimationFrame(animationId);
+        // 顯示當前題目
+        function renderQuestion() {
+            answered = false;
+            const q = quizQuestions[currentIndex];
+            document.getElementById('questionCategory').textContent = q.category;
+            document.getElementById('questionNumber').textContent = `Q${currentIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('progressDisplay').textContent = `第 ${currentIndex + 1} / ${quizQuestions.length} 題`;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('feedbackBox').classList.add('hidden');
 
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" onclick="selectOption(${idx})"
+                        class="option-btn text-left w-full bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-4 py-3 text-sm md:text-base font-medium transition">
+                    <span class="inline-block w-6 text-amber-400 font-bold">${String.fromCharCode(65 + idx)}.</span>${opt}
+                </button>
+            `).join('');
+        }
+
+        // 選擇答案並顯示商業解析
+        function selectOption(selectedIdx) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizQuestions[currentIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            const isCorrect = selectedIdx === q.answer;
+
+            if (isCorrect) {
+                score += 20;
+                document.getElementById('scoreDisplay').textContent = `${score} / 100`;
+            }
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-white/20');
+                if (idx === q.answer) {
+                    btn.classList.remove('bg-white/10', 'border-white/20');
+                    btn.classList.add('bg-emerald-600/80', 'border-emerald-400');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-white/10', 'border-white/20');
+                    btn.classList.add('bg-rose-600/80', 'border-rose-400');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            feedbackTitle.textContent = isCorrect ? '✓ 答對了！' : '✕ 再想想看：';
+            feedbackTitle.className = isCorrect ? 'font-bold mr-1 text-emerald-400' : 'font-bold mr-1 text-rose-400';
+            document.getElementById('feedbackText').textContent = q.explanation;
+
+            document.getElementById('nextBtn').textContent =
+                currentIndex === quizQuestions.length - 1 ? '查看成績與領取折扣碼 →' : '下一題 →';
+            document.getElementById('feedbackBox').classList.remove('hidden');
+        }
+
+        // 結束測驗並發放專屬折扣碼
+        function endGame() {
+            document.getElementById('quizOverlay').classList.add('hidden');
+            document.getElementById('resultModal').classList.remove('hidden');
             document.getElementById('finalScore').textContent = score;
 
-            // 根據分數給予不同的商業評語與推薦建議
-            const topicName = gameTopics[currentTopicKey].name;
-            let title = '';
-            let desc = '';
-            if (score >= 180) {
-                title = '🏆 頂尖商業領袖';
-                desc = `太強了！你在「${topicName}」挑戰中展現了極高的敏銳度。推薦你閱讀下方《致富心態》進一步擴大戰果！`;
-            } else if (score >= 80) {
-                title = '🚀 潛力商業新星';
-                desc = `表現很棒！你已經能掌握「${topicName}」的核心觀念。建議閱讀《第五項修練》來強化你的系統思考與影響力。`;
+            let title = '', desc = '', discountLabel = '', couponCode = '';
+            if (score >= 80) {
+                title = '🏆 頂尖商業決策者';
+                discountLabel = '恭喜解鎖最高禮遇！購書現享 85 折';
+                couponCode = 'BWVIP85';
+                desc = '你的策略思維非常敏銳！推薦閱讀下方《第五項修練》或《零規則》，將你的影響力進一步放大。';
+            } else if (score >= 40) {
+                title = '🚀 潛力管理新星';
+                discountLabel = '恭喜解鎖專屬優惠！購書現享 9 折';
+                couponCode = 'BWPRO90';
+                desc = '你已經具備不錯的商業基礎。建議搭配《行銷管理學》或《定位》，把策略細節打磨得更精準。';
             } else {
-                title = '🌱 商業探索入門者';
-                desc = `別氣餒，商業世界充滿干擾！推薦你從《執行力的修練》開始，重新補強「${topicName}」的知識護城河。`;
+                title = '🌱 商業進階探索者';
+                discountLabel = '恭喜解鎖學習鼓勵金！購書現折 50 元';
+                couponCode = 'BWNEW50';
+                desc = '商業決策需要不斷累積！推薦從《執行力的修練》開始建立核心架構，祝你閱讀愉快。';
             }
 
             document.getElementById('resultTitle').textContent = title;
+            document.getElementById('discountLabel').textContent = discountLabel;
+            document.getElementById('couponCode').textContent = couponCode;
             document.getElementById('resultDesc').textContent = desc;
-            document.getElementById('resultModal').classList.remove('hidden');
         }
 
-        // 綁定主題切換按鈕
-        document.querySelectorAll('.topic-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                currentTopicKey = btn.dataset.topic;
-                itemTypes = gameTopics[currentTopicKey].items;
-
-                // 更新按鈕高亮樣式
-                document.querySelectorAll('.topic-btn').forEach(b => {
-                    b.classList.remove('bg-indigo-600', 'border-indigo-400', 'text-white');
-                    b.classList.add('bg-slate-800/80', 'border-slate-600', 'text-slate-200');
-                });
-                btn.classList.remove('bg-slate-800/80', 'border-slate-600', 'text-slate-200');
-                btn.classList.add('bg-indigo-600', 'border-indigo-400', 'text-white');
-                draw();
-            });
+        // 複製折扣碼（使用 execCommand 確保在所有環境與 iFrame 中都能成功複製）
+        document.getElementById('copyCouponBtn').addEventListener('click', () => {
+            const code = document.getElementById('couponCode').textContent.trim();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`已成功複製折扣碼：${code}！`);
         });
 
-        // 綁定按鈕點擊事件
+        // 綁定按鈕事件
         document.getElementById('startBtn').addEventListener('click', startGame);
         document.getElementById('overlayStartBtn').addEventListener('click', startGame);
         document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentIndex < quizQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        });
         document.getElementById('goToBooksBtn').addEventListener('click', () => {
             document.getElementById('resultModal').classList.add('hidden');
         });
@@ -604,16 +623,13 @@
         });
 
         // 當視窗載入或改變大小時初始化
-        window.addEventListener('resize', () => {
-            resizeCanvas();
-            draw();
-        });
+        window.addEventListener('resize', resizeCanvas);
 
         window.onload = function() {
             renderBooks();
             fetchRealBookCovers(); // 自動啟動抓取真實書封圖片
             resizeCanvas();
-            draw();
+            animateBackground();
         };
     </script>
 </body>
