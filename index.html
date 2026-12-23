@@ -5,6 +5,10 @@
     <!-- 確保在手機與電腦上都能完美縮放顯示 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>商周商業洞察：商業決策實戰挑戰與好書推薦</title>
+    <!-- 引入 Google Fonts：Noto Serif TC（雜誌感襯線體）與 Noto Sans TC（現代黑體） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
     <!-- 引入 Tailwind CSS 讓我們可以快速做出美觀的現代化介面 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -13,170 +17,114 @@
             scroll-behavior: smooth;
         }
         body {
-            font-family: 'Inter', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-            background-color: #f4f6f9;
+            font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #faf9f6;
+            background-image: radial-gradient(#e5e7eb 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+            color: #18181b;
+        }
+        .font-serif-title {
+            font-family: 'Noto Serif TC', Georgia, serif;
         }
         /* Canvas 動態背景畫布樣式 */
         #gameCanvas {
             touch-action: none;
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            background: radial-gradient(circle at top right, #1e293b 0%, #0b0f19 65%, #05070c 100%);
             border-radius: 1rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 40px -15px rgba(11, 15, 25, 0.5);
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <!-- 頂部導覽列 -->
-    <header class="bg-slate-900 text-white shadow-md">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-3">
-                <span class="bg-red-600 text-white font-bold px-2.5 py-1 rounded text-sm tracking-wider">BW 風格</span>
-                <h1 class="text-xl md:text-2xl font-bold tracking-tight">商業洞察：實戰決策挑戰</h1>
+    <!-- 頂部導覽列（毛玻璃高級雜誌風格） -->
+    <header class="sticky top-0 z-40 bg-[#0b0f19]/95 backdrop-blur-md text-white border-b border-amber-500/20 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3.5">
+                <span class="bg-[#c8102e] text-white font-serif-title font-bold px-3 py-1 rounded-sm text-sm tracking-widest shadow-sm">BW</span>
+                <div>
+                    <h1 class="font-serif-title text-xl md:text-2xl font-bold tracking-wide text-white">商業洞察<span class="text-amber-400 mx-1.5 font-normal">|</span>實戰決策挑戰</h1>
+                </div>
             </div>
-            <p class="text-xs md:text-sm text-slate-300">完成 5 題商業決策，解鎖專屬購書折扣碼與推薦書單</p>
+            <div class="flex items-center gap-4 text-xs md:text-sm text-slate-300">
+                <span class="hidden sm:inline-block tracking-wider">完成 5 題商業決策，解鎖專屬購書禮遇</span>
+                <a href="#booksSection" class="border border-amber-400/50 hover:border-amber-300 text-amber-300 hover:text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider transition">
+                    精選書單
+                </a>
+            </div>
         </div>
     </header>
 
     <!-- 主要內容區 -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 space-y-8">
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 space-y-10">
 
-        <!-- 每日一句商業金句橫幅 -->
-        <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 text-sm md:text-base">
-                <span class="bg-red-600/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap tracking-wider">每日金句</span>
-                <p id="dailyQuoteText" class="text-slate-100 font-medium leading-snug">「策略的本質，在於選擇『不做』什麼。」—— 麥可．波特</p>
+        <!-- 每日一句商業金句橫幅（香檳金邊框雜誌引語） -->
+        <section class="relative overflow-hidden bg-gradient-to-r from-[#0f172a] via-[#131b2e] to-[#1e1b2e] text-white rounded-2xl px-6 py-4 shadow-md border border-amber-500/25 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-sm md:text-base">
+                <span class="bg-amber-500/15 text-amber-300 border border-amber-400/40 text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap tracking-widest uppercase">Quote</span>
+                <p id="dailyQuoteText" class="font-serif-title text-slate-100 text-base md:text-lg tracking-wide leading-snug">「策略的本質，在於選擇『不做』什麼。」—— 麥可．波特</p>
             </div>
-            <button id="nextQuoteBtn" type="button" class="text-xs font-semibold text-amber-300 hover:text-amber-200 border border-amber-400/40 hover:border-amber-300 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+            <button id="nextQuoteBtn" type="button" class="text-xs font-bold text-amber-300 hover:text-[#0b0f19] hover:bg-amber-300 border border-amber-400/50 px-4 py-2 rounded-full transition whitespace-nowrap tracking-wider">
                 換一句 ↻
             </button>
         </section>
 
-        <!-- 區塊一：Canvas 互動測驗區 -->
-        <section class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
-            <!-- 資訊列 -->
-            <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
-                <div class="flex items-center gap-6">
-                    <div>
-                        <span class="text-xs text-slate-500 block font-semibold">商業決策得分</span>
-                        <span id="scoreDisplay" class="text-2xl font-bold text-indigo-600">0 / 100</span>
-                    </div>
-                    <div>
-                        <span class="text-xs text-slate-500 block font-semibold">挑戰進度</span>
-                        <span id="progressDisplay" class="text-2xl font-bold text-slate-700">第 0 / 5 題</span>
-                    </div>
+        <!-- 區塊一（新增）：每日簽到拿折扣碼活動 -->
+        <section id="checkInSection" class="bg-white rounded-3xl shadow-[0_12px_40px_-15px_rgba(0,0,0,0.08)] p-6 md:p-8 border border-amber-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-amber-600 font-bold block mb-1">Daily Check-in Rewards</span>
+                    <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-[#0b0f19]">每日簽到領購書金</h2>
+                    <p class="text-stone-500 text-sm mt-1">每天登入簽到立即獲得專屬折扣碼，連續簽到 7 天解鎖最高 <span class="text-[#c8102e] font-bold">85 折</span> 大禮！</p>
                 </div>
-                <div class="flex gap-2">
-                    <button id="startBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition transform active:scale-95">
-                        開始測驗
+                <div class="flex items-center gap-3">
+                    <div class="text-right mr-2">
+                        <span class="text-[11px] text-stone-400 block font-bold tracking-wider">已連續簽到</span>
+                        <span id="streakDisplay" class="font-serif-title text-2xl font-bold text-[#c8102e]">0 <span class="text-xs font-sans text-stone-500 font-normal">天</span></span>
+                    </div>
+                    <button id="checkInBtn" type="button" class="bg-gradient-to-r from-[#c8102e] to-[#9e0c24] hover:from-[#dc143c] hover:to-[#b00e28] text-white font-bold py-2.5 px-7 rounded-full shadow-md text-sm tracking-wider transition transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        今日簽到
                     </button>
                 </div>
             </div>
 
-            <!-- 畫布容器（Canvas 負責動態商業背景，上層為實戰情境問答介面） -->
-            <div id="canvasContainer" class="relative w-full min-h-[420px] md:min-h-[440px]">
-                <canvas id="gameCanvas" class="w-full h-full block absolute inset-0"></canvas>
+            <!-- 7 天簽到進度格子 -->
+            <div id="checkInDaysGrid" class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 mb-5">
+                <!-- 由 JavaScript 動態產生 -->
+            </div>
 
-                <!-- 開始前的遮罩 -->
-                <div id="startOverlay" class="relative z-10 w-full h-full min-h-[420px] md:min-h-[440px] bg-slate-900/75 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
-                    <span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-3 py-1 rounded-full mb-3 tracking-wider">
-                        🎁 完成挑戰即可解鎖專屬購書折扣碼
-                    </span>
-                    <h2 class="text-2xl md:text-3xl font-bold mb-3">商業決策實戰挑戰</h2>
-                    <p class="text-slate-200 mb-6 max-w-lg text-sm md:text-base leading-relaxed">
-                        精選 5 道真實企業經營情境（涵蓋行銷 7P、SWOT 策略與領導管理）。<br>
-                        測驗你的商業判斷力，答對越多，解鎖的<span class="text-amber-400 font-bold">購書折扣</span>越高！
-                    </p>
-                    <button id="overlayStartBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-10 rounded-full shadow-lg text-lg transition transform hover:scale-105">
-                        立即開始挑戰
-                    </button>
+            <!-- 今日已領取的折扣碼提示列 -->
+            <div id="checkInRewardBox" class="hidden bg-amber-50 border border-amber-300/80 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-sm text-stone-700">
+                    <span class="font-bold text-amber-800 mr-1.5">🎉 今日簽到成功！</span>
+                    <span id="checkInRewardDesc">已獲得專屬購書折扣碼：</span>
+                    <span id="checkInCouponCode" class="font-mono font-extrabold text-[#c8102e] bg-white px-2.5 py-0.5 rounded border border-amber-300 ml-1 tracking-wider">BWDAY10</span>
                 </div>
-
-                <!-- 測驗進行中介面 -->
-                <div id="quizOverlay" class="hidden relative z-10 w-full min-h-[420px] md:min-h-[440px] bg-slate-900/80 backdrop-blur-sm rounded-2xl flex flex-col justify-between text-white p-5 md:p-8">
-                    <div>
-                        <!-- 動態作答進度條 -->
-                        <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden mb-4">
-                            <div id="quizProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-amber-400 to-red-500 transition-all duration-500" style="width: 20%;"></div>
-                        </div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span id="questionCategory" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                                行銷學 7P
-                            </span>
-                            <span id="questionNumber" class="text-xs text-slate-300 font-semibold">Q1 / 5</span>
-                        </div>
-                        <h3 id="questionText" class="text-lg md:text-xl font-bold leading-snug mb-5">
-                            題目載入中...
-                        </h3>
-                        <!-- 選項區 -->
-                        <div id="optionsContainer" class="grid grid-cols-1 gap-3">
-                            <!-- 由 JavaScript 動態產生 -->
-                        </div>
-                    </div>
-
-                    <!-- 即時商業解析與下一題按鈕 -->
-                    <div id="feedbackBox" class="hidden mt-5 bg-white/10 border border-white/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="text-sm leading-relaxed">
-                            <span id="feedbackTitle" class="font-bold mr-1"></span>
-                            <span id="feedbackText" class="text-slate-200"></span>
-                        </div>
-                        <button id="nextBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-lg whitespace-nowrap text-sm transition">
-                            下一題 →
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 結算與折扣碼領取彈窗 -->
-                <div id="resultModal" class="hidden relative z-10 w-full min-h-[420px] md:min-h-[440px] bg-slate-900/90 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
-                    <span class="text-xs uppercase tracking-widest text-amber-400 font-bold mb-1">挑戰完成 • 專屬獎勵已解鎖</span>
-                    <h2 id="resultTitle" class="text-2xl md:text-3xl font-bold mb-2">頂尖商業決策者</h2>
-                    <p class="text-base md:text-lg mb-4">你的最終得分：<span id="finalScore" class="text-amber-400 font-bold text-2xl">0</span> / 100 分</p>
-
-                    <!-- 專屬折扣碼卡片 -->
-                    <div class="bg-gradient-to-r from-amber-500/20 to-red-500/20 border-2 border-dashed border-amber-400/70 rounded-2xl px-6 py-4 mb-5 w-full max-w-md">
-                        <p id="discountLabel" class="text-xs md:text-sm text-amber-300 font-bold mb-1">恭喜解鎖！購書現享 85 折</p>
-                        <div class="flex items-center justify-center gap-3 mt-2">
-                            <span id="couponCode" class="text-2xl md:text-3xl font-mono font-extrabold tracking-widest text-white select-all">
-                                BWVIP85
-                            </span>
-                            <button id="copyCouponBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg transition">
-                                複製折扣碼
-                            </button>
-                        </div>
-                    </div>
-
-                    <p id="resultDesc" class="text-slate-200 text-xs md:text-sm max-w-md mb-6 leading-relaxed">
-                        評語載入中...
-                    </p>
-                    <div class="flex flex-wrap gap-3 justify-center">
-                        <button id="restartBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
-                            重新挑戰
-                        </button>
-                        <a href="#booksSection" id="goToBooksBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
-                            前往推薦書單使用 ↓
-                        </a>
-                    </div>
-                </div>
+                <button id="copyCheckInCouponBtn" type="button" class="bg-[#0b0f19] hover:bg-slate-800 text-amber-300 text-xs font-bold px-4 py-1.5 rounded-full tracking-wider transition">
+                    複製折扣碼
+                </button>
             </div>
         </section>
 
         <!-- 區塊二：精選商業好書推薦與購買區 -->
-        <section id="booksSection" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
+        <section id="booksSection" class="space-y-6 pt-2">
+            <div class="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-stone-200">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <span class="w-2 h-6 bg-red-600 rounded-full inline-block"></span>
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-[#c8102e] font-bold block mb-1">Curated Reading List</span>
+                    <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-[#0b0f19]">
                         精選商業好書推薦
                     </h2>
-                    <p class="text-slate-500 text-sm mt-1">可透過右側選單篩選企業經營管理類別，並前往博客來或誠品線上查詢</p>
+                    <p class="text-stone-500 text-sm mt-1">透過右側選單篩選企業經營管理類別，並可直接前往博客來或誠品線上查詢</p>
                 </div>
                 <!-- 書籍類型下拉式選單 -->
-                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                    <button id="showSavedBtn" type="button" class="bg-white border border-slate-300 hover:border-amber-500 text-slate-700 text-sm font-bold rounded-xl px-3.5 py-2.5 shadow-sm transition whitespace-nowrap">
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                    <button id="refreshCoversBtn" type="button" class="bg-white border border-stone-300 hover:border-[#c8102e] text-stone-700 hover:text-[#c8102e] text-sm font-bold rounded-full px-3.5 py-2 shadow-sm transition whitespace-nowrap" title="重新自動搜尋並載入書封">
+                        🔄 自動抓圖
+                    </button>
+                    <button id="showSavedBtn" type="button" class="bg-white border border-stone-300 hover:border-amber-500 text-stone-700 text-sm font-bold rounded-full px-4 py-2 shadow-sm transition whitespace-nowrap">
                         ★ 我的收藏 (<span id="savedCount">0</span>)
                     </button>
-                    <label for="bookCategorySelect" class="text-sm font-bold text-slate-700 whitespace-nowrap ml-1">書籍類型：</label>
-                    <select id="bookCategorySelect" class="flex-1 sm:flex-initial bg-white border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-4 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
+                    <select id="bookCategorySelect" class="flex-1 sm:flex-initial bg-white border border-stone-300 text-stone-800 text-sm font-semibold rounded-full px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 cursor-pointer">
                         <option value="all">全部書籍類型</option>
                         <option value="顧客關係經營">顧客關係經營</option>
                         <option value="趨勢洞察">趨勢洞察</option>
@@ -189,16 +137,114 @@
             </div>
 
             <!-- 書籍卡片網格（手機 1 欄，平板 2 欄，電腦 3 欄） -->
-            <div id="bookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div id="bookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 <!-- 這裡的內容會由下方的 JavaScript 自動產生，方便你以後新增或修改書單 -->
+            </div>
+        </section>
+
+        <!-- 區塊三（移至最下方）：Canvas 互動測驗區 -->
+        <section class="bg-white rounded-3xl shadow-[0_12px_40px_-15px_rgba(0,0,0,0.08)] p-5 md:p-8 border border-stone-200/80">
+            <!-- 資訊列 -->
+            <div class="flex flex-wrap justify-between items-center mb-6 pb-5 border-b border-stone-100 gap-4">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-[#c8102e] font-bold block mb-1">Interactive Challenge</span>
+                    <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-[#0b0f19]">商業決策實戰挑戰</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="text-right">
+                        <span class="text-[11px] text-stone-400 block font-bold tracking-wider">目前得分</span>
+                        <span id="scoreDisplay" class="font-serif-title text-xl font-bold text-[#0b0f19]">0 / 100</span>
+                    </div>
+                    <div class="text-right border-l border-stone-200 pl-4">
+                        <span class="text-[11px] text-stone-400 block font-bold tracking-wider">作答進度</span>
+                        <span id="progressDisplay" class="text-sm font-bold text-[#c8102e]">尚未開始</span>
+                    </div>
+                    <button id="startBtn" type="button" class="bg-[#0b0f19] hover:bg-slate-800 text-amber-300 font-bold py-2.5 px-6 rounded-full shadow-md text-sm tracking-wider transition">
+                        開始測驗
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas 動態背景與測驗互動容器 -->
+            <div id="canvasContainer" class="relative w-full min-h-[420px] md:min-h-[380px] rounded-2xl overflow-hidden flex items-center justify-center">
+                <canvas id="gameCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+                <!-- 1. 開始畫面覆蓋層 -->
+                <div id="startOverlay" class="relative z-10 text-center text-white px-6 py-10 max-w-xl">
+                    <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-3.5 py-1 rounded-full tracking-widest mb-4">5 題精選商業情境</span>
+                    <h3 class="font-serif-title text-2xl md:text-3xl font-bold mb-3 leading-snug">測試你的商業決策力<br>解鎖專屬購書折扣碼</h3>
+                    <p class="text-slate-300 text-sm md:text-base mb-7 leading-relaxed">
+                        涵蓋行銷學 7P、SWOT 策略、領導管理、顧客終身價值與理財心理學。每題答完立即提供實戰商業解析！
+                    </p>
+                    <button id="overlayStartBtn" type="button" class="bg-gradient-to-r from-[#c8102e] to-[#9e0c24] hover:from-[#dc143c] hover:to-[#b00e28] text-white font-bold py-3.5 px-9 rounded-full shadow-lg text-base tracking-wider transition transform hover:scale-105">
+                        立即開始挑戰 →
+                    </button>
+                </div>
+
+                <!-- 2. 測驗作答畫面覆蓋層 -->
+                <div id="quizOverlay" class="hidden relative z-10 w-full h-full p-5 md:p-8 flex flex-col justify-between text-white">
+                    <div>
+                        <!-- 動態進度條 -->
+                        <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mb-5">
+                            <div id="quizProgressBar" class="bg-gradient-to-r from-amber-400 to-[#c8102e] h-full w-1/5 transition-all duration-300"></div>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span id="questionCategory" class="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-3 py-1 rounded-full">分類</span>
+                            <span id="questionNumber" class="text-xs font-bold text-slate-300 tracking-widest">Q1 / 5</span>
+                        </div>
+                        <h3 id="questionText" class="font-serif-title text-lg md:text-xl font-bold leading-relaxed mb-5">題目載入中...</h3>
+                        <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- 選項按鈕由 JS 動態產生 -->
+                        </div>
+                    </div>
+
+                    <!-- 商業解析提示列 -->
+                    <div id="feedbackBox" class="hidden mt-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs md:text-sm text-slate-100 leading-relaxed flex-1">
+                            <span id="feedbackTitle" class="font-bold mr-1"></span>
+                            <span id="feedbackText"></span>
+                        </p>
+                        <button id="nextBtn" type="button" class="bg-amber-400 hover:bg-amber-300 text-[#0b0f19] font-bold text-xs md:text-sm px-5 py-2 rounded-full whitespace-nowrap transition">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 測驗結算與折扣碼畫面 -->
+                <div id="resultModal" class="hidden relative z-10 text-center text-white px-6 py-8 max-w-lg w-full">
+                    <div class="text-xs tracking-[0.2em] text-amber-300 font-bold mb-1">CHALLENGE COMPLETE</div>
+                    <h3 id="resultTitle" class="font-serif-title text-2xl md:text-3xl font-bold mb-2">挑戰完成</h3>
+                    <p class="text-slate-300 text-sm mb-5">你的商業決策總分：<span id="finalScore" class="text-amber-400 font-extrabold text-xl mx-1">0</span> / 100 分</p>
+
+                    <div class="bg-white/10 backdrop-blur-md border border-amber-400/40 rounded-2xl p-5 mb-5">
+                        <p id="discountLabel" class="text-amber-300 text-sm font-bold mb-2">專屬折扣碼</p>
+                        <div class="flex items-center justify-center gap-2 mb-3">
+                            <span id="couponCode" class="font-mono text-2xl font-extrabold tracking-widest bg-[#0b0f19] text-white px-4 py-1.5 rounded-lg border border-amber-400/50">BWVIP85</span>
+                            <button id="copyCouponBtn" type="button" class="bg-amber-400 hover:bg-amber-300 text-[#0b0f19] text-xs font-bold px-3.5 py-2.5 rounded-lg transition">
+                                複製
+                            </button>
+                        </div>
+                        <p id="resultDesc" class="text-slate-200 text-xs leading-relaxed"></p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button id="restartBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white text-sm font-bold px-6 py-2.5 rounded-full transition">
+                            再挑戰一次
+                        </button>
+                        <a href="#booksSection" id="goToBooksBtn" class="bg-[#c8102e] hover:bg-[#dc143c] text-white text-sm font-bold px-6 py-2.5 rounded-full transition">
+                            前往推薦書單使用 ↑
+                        </a>
+                    </div>
+                </div>
             </div>
         </section>
 
     </main>
 
     <!-- 頁尾 -->
-    <footer class="bg-slate-900 text-slate-400 text-center py-6 mt-12 text-xs md:text-sm">
-        <p>© 2026 商業洞察互動企劃原型 | 本專案僅供學習與展示使用，書籍連結為示意網址</p>
+    <footer class="bg-[#0b0f19] text-center py-6 border-t border-amber-500/20 mt-10">
+        <p class="font-serif-title text-slate-300 mb-1">商業洞察 • 實戰決策挑戰</p>
+        <p class="text-slate-500 text-xs">© 2026 商業洞察互動企劃原型 | 本專案僅供學習與展示使用，書籍連結為示意網址</p>
     </footer>
 
     <!-- 自訂訊息提示框（用來取代 alert，當點擊連結或互動時提示） -->
@@ -209,48 +255,48 @@
     <!-- JavaScript 核心邏輯 -->
     <script>
         /* ==========================================
-           第一部分：推薦書單資料（已換成真實經典商管好書，網頁會自動向 Google Books 抓取真實書封）
+           第一部分：推薦書單資料（以台灣繁體中文暢銷商管書為主，優先抓取繁中版書封）
            ========================================== */
         const recommendedBooks = [
             {
-                title: "執行力的修練",
-                searchQuery: "執行力的修練",
-                fallbackQuery: "The 4 Disciplines of Execution",
-                isbn: "9781451627053",
+                title: "底層邏輯：看清這個世界的底牌",
+                searchQuery: "底層邏輯 劉潤",
+                fallbackQuery: "底層邏輯",
+                isbn: "9789865509989",
                 tag: "趨勢洞察",
-                author: "克里斯．麥切斯尼",
+                author: "劉潤（時報出版）",
                 price: "NT$ 420",
-                summary: "在變動快速的商業環境中，透過「4DX 執行力四紀律」將策略真正落地，帶領團隊突破瓶頸。",
-                coverText: "執行力",
+                summary: "商周百大顧問劉潤經典力作，拆解商業世界運作的底層規律，建立看透問題本質的洞察力。",
+                coverText: "底層邏輯",
                 coverColor: "1e293b",
-                coverImage: "", // 網頁載入後會自動填入真實書封網址
-                booksLink: "https://search.books.com.tw/search/query/key/%E5%9F%B7%E8%A1%8C%E5%8A%9B%E7%9A%84%E4%BF%AE%E7%B7%B4/cat/all",
-                esliteLink: "https://www.eslite.com/Search?keyword=%E5%9F%B7%E8%A1%8C%E5%8A%9B%E7%9A%84%E4%BF%AE%E7%B7%B4"
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%BA%95%E5%B1%A4%E9%82%8F%E8%BC%AF/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%BA%95%E5%B1%A4%E9%82%8F%E8%BC%AF"
             },
             {
-                title: "第五項修練",
-                searchQuery: "第五項修練 彼得聖吉",
-                fallbackQuery: "The Fifth Discipline Peter Senge",
-                isbn: "9780385517256",
+                title: "原子習慣：細微改變帶來巨大成就的實證法則",
+                searchQuery: "原子習慣 詹姆斯克利爾",
+                fallbackQuery: "Atomic Habits James Clear",
+                isbn: "9789861755267",
                 tag: "領導管理",
-                author: "彼得．聖吉",
-                price: "NT$ 550",
-                summary: "學習型組織的藝術與實務經典，幫助領導者建立系統思考能力，打造能持續進化的高績效團隊。",
-                coverText: "第五項修練",
+                author: "詹姆斯．克利爾（方智出版）",
+                price: "NT$ 330",
+                summary: "台灣連續多年暢銷榜冠軍！教你如何透過每天進步 1% 的系統化管理，帶領自己與團隊持續進化。",
+                coverText: "原子習慣",
                 coverColor: "b91c1c",
                 coverImage: "",
-                booksLink: "https://search.books.com.tw/search/query/key/%E7%AC%AC%E4%BA%94%E9%A0%85%E4%BF%AE%E7%B7%B4/cat/all",
-                esliteLink: "https://www.eslite.com/Search?keyword=%E7%AC%AC%E4%BA%94%E9%A0%85%E4%BF%AE%E7%B7%B4"
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%8E%9F%E5%AD%90%E7%BF%92%E6%85%A3/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%8E%9F%E5%AD%90%E7%BF%92%E6%85%A3"
             },
             {
-                title: "致富心態",
-                searchQuery: "致富心態",
+                title: "致富心態：關於財富、貪婪與幸福的20堂理財課",
+                searchQuery: "致富心態 摩根豪瑟",
                 fallbackQuery: "The Psychology of Money Morgan Housel",
-                isbn: "9780857197689",
+                isbn: "9789865548223",
                 tag: "理財投資",
-                author: "摩根．豪瑟",
+                author: "摩根．豪瑟（天下文化）",
                 price: "NT$ 400",
-                summary: "關於財富、貪婪與幸福的 20 堂理財課，教你用正確的心理素質與長期思維累積真正財富。",
+                summary: "台灣財經暢銷經典！揭示決定投資成敗的不是高深公式，而是長期穩健的商業與金錢心理素質。",
                 coverText: "致富心態",
                 coverColor: "047857",
                 coverImage: "",
@@ -258,29 +304,29 @@
                 esliteLink: "https://www.eslite.com/Search?keyword=%E8%87%B4%E5%AF%8C%E5%BF%83%E6%85%8B"
             },
             {
-                title: "行銷管理學",
-                searchQuery: "行銷管理 科特勒",
-                fallbackQuery: "Marketing Management Philip Kotler",
-                isbn: "9780133856460",
+                title: "行銷5.0：科技與人性完美融合的全方位戰略",
+                searchQuery: "行銷5.0 科特勒",
+                fallbackQuery: "Marketing 5.0 Philip Kotler",
+                isbn: "9789863986904",
                 tag: "顧客關係經營",
-                author: "菲利普．科特勒",
-                price: "NT$ 680",
-                summary: "行銷學之父經典鉅作，深入解析顧客價值創造、關係經營與現代數位行銷實戰架構。",
-                coverText: "行銷管理",
+                author: "菲利普．科特勒（天下雜誌）",
+                price: "NT$ 450",
+                summary: "現代行銷學之父最新力作，解析如何運用 AI 與大數據打造全通路顧客體驗與深度品牌忠誠度。",
+                coverText: "行銷5.0",
                 coverColor: "0284c7",
                 coverImage: "",
-                booksLink: "https://search.books.com.tw/search/query/key/%E8%A1%8C%E9%8A%B7%E7%AE%A1%E7%90%86%20%E7%A7%91%E7%89%B9%E5%8B%92/cat/all",
-                esliteLink: "https://www.eslite.com/Search?keyword=%E8%A1%8C%E9%8A%B7%E7%AE%A1%E7%90%86"
+                booksLink: "https://search.books.com.tw/search/query/key/%E8%A1%8C%E9%8A%B75.0/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E8%A1%8C%E9%8A%B75.0"
             },
             {
-                title: "零規則",
+                title: "零規則：高人才密度、完全透明、最低管控，首度完整直擊Netflix圈粉全球的關鍵祕密",
                 searchQuery: "零規則 Netflix",
                 fallbackQuery: "No Rules Rules Reed Hastings",
-                isbn: "9781984877864",
+                isbn: "9789869933575",
                 tag: "人資管理",
-                author: "里德．海斯汀",
+                author: "里德．海斯汀（商業周刊）",
                 price: "NT$ 450",
-                summary: "揭密 Netflix 人才密度與自由責任文化，顛覆傳統人資考核制度的現代企業管理聖經。",
+                summary: "商業周刊重磅出版！揭密 Netflix 人才密度與自由責任文化，顛覆傳統人資考核的現代組織聖經。",
                 coverText: "零規則",
                 coverColor: "7c3aed",
                 coverImage: "",
@@ -288,19 +334,19 @@
                 esliteLink: "https://www.eslite.com/Search?keyword=%E9%9B%B6%E8%A6%8F%E5%89%87"
             },
             {
-                title: "定位",
-                searchQuery: "定位 賴茲",
-                fallbackQuery: "Positioning Al Ries Jack Trout",
-                isbn: "9780071373586",
+                title: "勾癮：在注意力稀缺時代，讓顧客一再回購的習慣養成產品設計",
+                searchQuery: "勾癮 尼爾艾歐",
+                fallbackQuery: "Hooked Nir Eyal",
+                isbn: "9789864777020",
                 tag: "行銷策略",
-                author: "艾．賴茲, 傑克．屈特",
+                author: "尼爾．艾歐（商周出版）",
                 price: "NT$ 380",
-                summary: "商史上最具影響力的行銷策略經典，教你在消費者心智中搶佔第一順位，建立品牌護城河。",
-                coverText: "定位策略",
+                summary: "商周出版經典行銷策略書！解析觸發、行動、多變獎賞與投入四步驟，打造讓用戶上癮的商業模式。",
+                coverText: "勾癮",
                 coverColor: "d97706",
                 coverImage: "",
-                booksLink: "https://search.books.com.tw/search/query/key/%E5%AE%9A%E4%BD%8D%20%E8%B3%B4%E8%8C%B2/cat/all",
-                esliteLink: "https://www.eslite.com/Search?keyword=%E5%AE%9A%E4%BD%8D%20%E8%B3%B4%E8%8C%B2"
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%8B%BE%E7%99%AE/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%8B%BE%E7%99%AE"
             }
         ];
 
@@ -315,7 +361,9 @@
                     const links = item.volumeInfo?.imageLinks;
                     const thumb = links?.thumbnail || links?.smallThumbnail;
                     if (thumb) {
-                        return thumb.replace('http://', 'https://');
+                        // 轉成高畫質並透過免費圖片代理降低防盜連破圖機率
+                        const cleanUrl = thumb.replace('http://', 'https://').replace('&edge=curl', '');
+                        return `https://images.weserv.nl/?url=${encodeURIComponent(cleanUrl)}`;
                     }
                 }
             } catch (err) {
@@ -324,183 +372,210 @@
             return "";
         }
 
-        // 透過多重來源（Open Library ISBN / Google Books 中英文搜尋）自動抓取真實書籍封面圖片
-        async function fetchRealBookCovers() {
-            const currentCategory = document.getElementById('bookCategorySelect').value;
-            await Promise.all(recommendedBooks.map(async (book) => {
-                // 1. 先嘗試 Google Books 中文關鍵字（搜尋前 5 筆並挑選有圖片的）
-                let cover = await queryGoogleBooksCover(book.searchQuery);
+        // 透過多重來源自動抓取書籍封面（1. 繁中 ISBN -> 2. 繁中關鍵字 -> 3. 外文原版備援 -> 4. Open Library 備援）
+        async function fetchRealBookCovers(showFeedback = false) {
+            let foundCount = 0;
+            for (const book of recommendedBooks) {
+                let cover = "";
 
-                // 2. 若中文版剛好沒圖，改抓英文原版書名（覆蓋率極高）
+                if (book.isbn) {
+                    cover = await queryGoogleBooksCover(`isbn:${book.isbn}`);
+                }
+                if (!cover) {
+                    cover = await queryGoogleBooksCover(book.searchQuery);
+                }
                 if (!cover && book.fallbackQuery) {
                     cover = await queryGoogleBooksCover(book.fallbackQuery);
                 }
-
-                // 3. 若 Google Books 仍無回應，改用 Open Library 公開 ISBN 書封
                 if (!cover && book.isbn) {
-                    cover = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false`;
+                    const olUrl = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false`;
+                    cover = `https://images.weserv.nl/?url=${encodeURIComponent(olUrl)}`;
                 }
 
                 if (cover) {
                     book.coverImage = cover;
+                    foundCount++;
+                    renderBooks(document.getElementById('bookCategorySelect').value);
                 }
-            }));
-            // 抓完後重新渲染目前選中的分類畫面
-            renderBooks(currentCategory);
+            }
+            if (showFeedback) {
+                showToast(`已完成自動找圖，共嘗試更新 ${foundCount} / ${recommendedBooks.length} 本書封`);
+            }
         }
 
-        // 將書單渲染到網頁上（支援依分類篩選 + 真實書封圖片自動備援）
-        let savedBookTitles = [];
+        /* ==========================================
+           第二部分：全域狀態、收藏清單、金句與提示框
+           ========================================== */
+        let savedBookIsbns = new Set();
         let showingSavedOnly = false;
 
-        function toggleSaveBook(title) {
-            if (savedBookTitles.includes(title)) {
-                savedBookTitles = savedBookTitles.filter(t => t !== title);
-                showToast(`已將《${title}》從收藏移除`);
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        const dailyQuotes = [
+            '「策略的本質，在於選擇『不做』什麼。」—— 麥可．波特',
+            '「文化會把策略當早餐吃掉。」—— 彼得．杜拉克',
+            '「預測未來最好的方法，就是去創造未來。」—— 彼得．杜拉克',
+            '「你不需要非常厲害才能開始，但你需要開始才能變得非常厲害。」—— 齊格．金克拉',
+            '「在變動劇烈的時代，唯一不變的優勢是比對手學習得更快。」—— 傑克．威爾許'
+        ];
+        let currentQuoteIndex = 0;
+
+        document.getElementById('nextQuoteBtn').addEventListener('click', () => {
+            currentQuoteIndex = (currentQuoteIndex + 1) % dailyQuotes.length;
+            document.getElementById('dailyQuoteText').textContent = dailyQuotes[currentQuoteIndex];
+        });
+
+        function toggleSaveBook(isbn) {
+            if (savedBookIsbns.has(isbn)) {
+                savedBookIsbns.delete(isbn);
+                showToast('已從收藏清單移除');
             } else {
-                savedBookTitles.push(title);
-                showToast(`已將《${title}》加入我的收藏！`);
+                savedBookIsbns.add(isbn);
+                showToast('已加入「我的收藏」');
             }
-            document.getElementById('savedCount').textContent = savedBookTitles.length;
+            document.getElementById('savedCount').textContent = savedBookIsbns.size;
             renderBooks(document.getElementById('bookCategorySelect').value);
         }
 
         function renderBooks(category = 'all') {
             const bookGrid = document.getElementById('bookGrid');
-            let filteredBooks = category === 'all'
-                ? recommendedBooks
-                : recommendedBooks.filter(book => book.tag === category);
+            if (!bookGrid) return;
 
-            if (showingSavedOnly) {
-                filteredBooks = filteredBooks.filter(book => savedBookTitles.includes(book.title));
-            }
+            const filtered = recommendedBooks.filter(book => {
+                const matchCategory = category === 'all' || book.tag === category;
+                const matchSaved = !showingSavedOnly || savedBookIsbns.has(book.isbn);
+                return matchCategory && matchSaved;
+            });
 
-            if (filteredBooks.length === 0) {
+            if (filtered.length === 0) {
                 bookGrid.innerHTML = `
-                    <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
-                        <p class="font-bold text-slate-700 mb-1">目前這個分類還沒有收藏的書籍</p>
-                        <p class="text-xs">點擊任一本書卡片右上角的「☆ 收藏」，就能把它加進你的專屬閱讀清單喔！</p>
+                    <div class="col-span-full text-center py-12 text-stone-400 bg-white rounded-2xl border border-dashed border-stone-300">
+                        <p class="text-base font-medium mb-1">目前沒有符合條件的書籍</p>
+                        <p class="text-xs">可以切換分類或點擊上方書籍的「☆ 收藏」加入清單。</p>
                     </div>
                 `;
                 return;
             }
 
-            bookGrid.innerHTML = filteredBooks.map(book => {
-                const isSaved = savedBookTitles.includes(book.title);
-                return `
-                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-1 transition duration-300">
-                    <!-- 書籍封面區：有填寫 coverImage 就顯示真實圖片，失效或留空則自動顯示立體 CSS 書封 -->
-                    <div class="relative h-48 flex items-center justify-center p-5 overflow-hidden" style="background-color: #${book.coverColor};">
-                        ${book.coverImage ? `
-                            <img src="${book.coverImage}" alt="${book.title}"
-                                 class="h-40 w-auto object-contain rounded shadow-2xl transform hover:scale-105 transition duration-300"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        ` : ''}
-                        <!-- 備援的精緻立體書本造型 -->
-                        <div class="relative w-32 h-36 bg-white/10 border border-white/25 rounded-r-md rounded-l-sm shadow-2xl flex-col justify-between p-3 text-white transform -rotate-2 hover:rotate-0 transition duration-300"
-                             style="display: ${book.coverImage ? 'none' : 'flex'};">
-                            <div class="absolute left-0 top-0 bottom-0 w-2 bg-black/25 rounded-l-sm"></div>
-                            <span class="text-[10px] font-bold tracking-wider text-white/80 pl-1.5 uppercase">${book.tag}</span>
-                            <h3 class="text-sm font-bold leading-snug pl-1.5 drop-shadow">${book.coverText}</h3>
-                            <span class="text-[9px] text-white/75 pl-1.5 truncate border-t border-white/20 pt-1">${book.author}</span>
+            bookGrid.innerHTML = filtered.map(book => {
+                const isSaved = savedBookIsbns.has(book.isbn);
+                const coverFallbackHtml = `
+                    <div class="relative w-32 h-44 rounded-r-md rounded-l-[2px] shadow-[8px_12px_24px_rgba(0,0,0,0.45)] p-3.5 flex flex-col justify-between text-white border-l-[6px] border-black/30 transform -rotate-2 group-hover:rotate-0 transition duration-300 overflow-hidden" style="background: linear-gradient(145deg, #${book.coverColor}, #0b0f19);">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/10 to-white/25 pointer-events-none"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <span class="text-[9px] tracking-widest uppercase bg-white/15 px-1.5 py-0.5 rounded">${book.tag}</span>
+                            <span class="text-[8px] font-bold text-amber-300">BW</span>
                         </div>
-                        <span class="absolute top-3 left-3 bg-white/95 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
-                            ${book.tag}
-                        </span>
-                        <button type="button" onclick="toggleSaveBook('${book.title}')"
-                                class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm transition ${isSaved ? 'bg-amber-400 text-slate-900' : 'bg-slate-900/60 text-white hover:bg-slate-900/85'}">
-                            ${isSaved ? '★ 已收藏' : '☆ 收藏'}
-                        </button>
+                        <div class="relative z-10 text-center my-auto py-1">
+                            <div class="font-serif-title font-bold text-base leading-snug tracking-wide drop-shadow">${book.coverText}</div>
+                            <div class="w-8 h-[2px] bg-amber-400/80 mx-auto mt-2"></div>
+                        </div>
+                        <div class="relative z-10 -mx-3.5 -mb-3.5 bg-amber-400 text-[#0b0f19] px-3 py-1.5 text-center shadow-inner">
+                            <span class="block text-[9px] font-extrabold truncate">${book.author.split('（')[0]}</span>
+                        </div>
                     </div>
-                    <!-- 書籍書名與簡介 -->
-                    <div class="p-4 flex flex-col flex-grow justify-between gap-3">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-base leading-snug">${book.title}</h3>
-                            <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${book.summary}</p>
+                `;
+
+                const coverHtml = book.coverImage
+                    ? `<img src="${book.coverImage}" alt="${book.title}" referrerpolicy="no-referrer" class="h-44 w-auto object-cover rounded shadow-[8px_12px_24px_rgba(0,0,0,0.45)] transform -rotate-2 group-hover:rotate-0 transition duration-300" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                       <div class="hidden relative w-32 h-44 rounded-r-md rounded-l-[2px] shadow-[8px_12px_24px_rgba(0,0,0,0.45)] p-3.5 flex-col justify-between text-white border-l-[6px] border-black/30 transform -rotate-2 group-hover:rotate-0 transition duration-300 overflow-hidden" style="background: linear-gradient(145deg, #${book.coverColor}, #0b0f19);">
+                           <div class="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/10 to-white/25 pointer-events-none"></div>
+                           <div class="relative z-10 flex items-center justify-between">
+                               <span class="text-[9px] tracking-widest uppercase bg-white/15 px-1.5 py-0.5 rounded">${book.tag}</span>
+                               <span class="text-[8px] font-bold text-amber-300">BW</span>
+                           </div>
+                           <div class="relative z-10 text-center my-auto py-1">
+                               <div class="font-serif-title font-bold text-base leading-snug tracking-wide drop-shadow">${book.coverText}</div>
+                               <div class="w-8 h-[2px] bg-amber-400/80 mx-auto mt-2"></div>
+                           </div>
+                           <div class="relative z-10 -mx-3.5 -mb-3.5 bg-amber-400 text-[#0b0f19] px-3 py-1.5 text-center shadow-inner">
+                               <span class="block text-[9px] font-extrabold truncate">${book.author.split('（')[0]}</span>
+                           </div>
+                       </div>`
+                    : coverFallbackHtml;
+
+                return `
+                    <article class="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-stone-200/80 transition-all duration-300 hover:-translate-y-1 flex flex-col">
+                        <div class="relative h-56 flex items-center justify-center p-4 overflow-hidden" style="background: linear-gradient(135deg, #${book.coverColor}ee, #${book.coverColor}99);">
+                            <span class="absolute top-3 left-3 bg-white/95 text-stone-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">${book.tag}</span>
+                            <button type="button" onclick="toggleSaveBook('${book.isbn}')"
+                                    class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm transition ${isSaved ? 'bg-amber-400 text-[#0b0f19]' : 'bg-[#0b0f19]/60 text-white hover:bg-[#0b0f19]'}">
+                                ${isSaved ? '★ 已收藏' : '☆ 收藏'}
+                            </button>
+                            ${coverHtml}
                         </div>
-                        <div class="flex flex-col gap-3 pt-3 border-t border-slate-100">
-                            <span class="text-red-600 font-bold text-lg">${book.price}</span>
+                        <div class="p-5 flex flex-col flex-grow">
+                            <h3 class="font-serif-title font-bold text-base text-[#0b0f19] leading-snug mb-1 line-clamp-2">${book.title}</h3>
+                            <p class="text-xs text-stone-500 mb-2">${book.author}</p>
+                            <p class="text-xs text-stone-600 leading-relaxed mb-4 flex-grow">${book.summary}</p>
+                            <div class="text-sm font-bold text-[#c8102e] mb-3">${book.price}</div>
                             <div class="grid grid-cols-2 gap-2">
-                                <a href="${book.booksLink}" target="_blank" rel="noopener noreferrer" 
-                                   onclick="showToast('正在前往【博客來】搜尋《${book.title}》')"
-                                   class="text-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg transition">
+                                <a href="${book.booksLink}" target="_blank" rel="noopener noreferrer"
+                                   onclick="showToast('正在前往【博客來】搜尋：${book.coverText}')"
+                                   class="text-center bg-[#007a5a] hover:bg-[#006349] text-white text-xs font-bold py-2 rounded-lg transition">
                                     博客來 ↗
                                 </a>
-                                <a href="${book.esliteLink}" target="_blank" rel="noopener noreferrer" 
-                                   onclick="showToast('正在前往【誠品線上】搜尋《${book.title}》')"
-                                   class="text-center bg-amber-800 hover:bg-amber-900 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg transition">
+                                <a href="${book.esliteLink}" target="_blank" rel="noopener noreferrer"
+                                   onclick="showToast('正在前往【誠品線上】搜尋：${book.coverText}')"
+                                   class="text-center bg-[#7b4319] hover:bg-[#613412] text-white text-xs font-bold py-2 rounded-lg transition">
                                     誠品線上 ↗
                                 </a>
                             </div>
                         </div>
-                    </div>
-                </article>
-            `;
+                    </article>
+                `;
             }).join('');
         }
 
-        // 每日一句商業金句資料與切換邏輯
-        const businessQuotes = [
-            "「策略的本質，在於選擇『不做』什麼。」—— 麥可．波特",
-            "「行銷不是產品的戰爭，而是消費者心智認知的戰爭。」—— 艾．賴茲",
-            "「文化會把策略當早餐吃掉。」—— 彼得．杜拉克",
-            "「理財最重要的不是你有多聰明，而是你的行為是否夠自律。」—— 摩根．豪瑟",
-            "「真正的執行力，來自於把最重要的少數目標做到極致。」—— 克里斯．麥切斯尼"
-        ];
-        let currentQuoteIdx = 0;
-        document.getElementById('nextQuoteBtn').addEventListener('click', () => {
-            currentQuoteIdx = (currentQuoteIdx + 1) % businessQuotes.length;
-            document.getElementById('dailyQuoteText').textContent = businessQuotes[currentQuoteIdx];
-        });
-
-        // 顯示右下角提示訊息
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
         /* ==========================================
-           第二部分：商業決策實戰題庫與 Canvas 動態背景
+           第三部分：商業決策實戰題庫與測驗狀態
            ========================================== */
         const quizQuestions = [
             {
                 category: "行銷學 7P",
-                question: "一間連鎖咖啡廳導入「手機點餐免排隊」系統，大幅縮短顧客等待時間，這屬於行銷 7P 中的哪一項？",
-                options: ["Product（產品）", "Process（流程）", "Promotion（推廣）", "Price（價格）"],
+                question: "一家高質感連鎖咖啡廳重新裝潢門市、統一員工制服並優化咖啡香氣體驗，這屬於行銷學 7P 中的哪一項？",
+                options: ["Price（價格）", "Physical Evidence（有形展示）", "Place（通路）", "Promotion（推廣）"],
                 answer: 1,
-                explanation: "Process（流程）指的是提供服務的機制與順暢度，點餐系統優化體驗即屬於流程改善。"
+                explanation: "有形展示包含環境裝潢、制服與氛圍，能強化顧客對品牌質感的實體感受。"
             },
             {
                 category: "SWOT 策略",
-                question: "企業在進行 SWOT 分析時，「競爭對手突然推出半價促銷活動」應該歸類在哪一項？",
-                options: ["Strengths（優勢）", "Weaknesses（劣勢）", "Opportunities（機會）", "Threats（威脅）"],
+                question: "某台灣製造商面臨「國際原物料價格大漲」與「新興低價競爭者搶市」，這在 SWOT 分析中屬於？",
+                options: ["Strengths（內部優勢）", "Weaknesses（內部劣勢）", "Opportunities（外部機會）", "Threats（外部威脅）"],
                 answer: 3,
-                explanation: "來自外部市場且對企業不利的因素（如競品降價、法規變動），屬於 Threats（威脅）。"
+                explanation: "原物料上漲與外部競爭者屬於企業無法直接控制的外部負面因素，歸類為威脅（Threats）。"
             },
             {
                 category: "領導管理",
-                question: "在《第五項修練》中，企業為了避免各部門「只顧眼前利益、忽略整體連鎖反應」，最需要培養哪一項能力？",
-                options: ["系統思考", "加強罰則", "削減行銷預算", "增加開會次數"],
-                answer: 0,
-                explanation: "系統思考能讓管理者看見各部門之間的連動關係，從根本解決問題而非治標不治本。"
+                question: "Netflix《零規則》強調建立「高人才密度」的團隊文化，最重要的核心管理原則為何？",
+                options: ["制定繁複的打卡與報銷規定", "只給予固定底薪，取消績效回饋", "給予高度自由與責任，並提供坦誠即時的回饋", "所有決策都必須由總經理親自核准"],
+                answer: 2,
+                explanation: "高人才密度配合「情境式領導（以脈絡取代管控）」，能讓優秀員工發揮最大價值。"
             },
             {
                 category: "顧客關係經營",
-                question: "研究指出，開發一位新顧客的成本往往是留住舊顧客的 5 倍以上。下列哪項指標最能衡量顧客忠誠度？",
-                options: ["單日社群按讚數", "NPS（淨推薦值）", "網站總點擊次數", "員工人數"],
-                answer: 1,
-                explanation: "NPS（Net Promoter Score）透過詢問顧客「有多願意推薦給親友」，精準衡量忠誠度與口碑潛力。"
+                question: "在會員經濟中，衡量「一位顧客在整個關係期間能為企業帶來的總淨利」的關鍵指標是？",
+                options: ["LTV（顧客終身價值）", "CTR（點擊率）", "CPC（單次點擊成本）", "KPI（關鍵績效指標）"],
+                answer: 0,
+                explanation: "LTV（Customer Lifetime Value）越高，代表顧客留存與回購能力越強，企業越值得投資獲客。"
             },
             {
-                category: "人資管理",
-                question: "Netflix 在《零規則》中強調能維持高創新力與低官僚文化，最核心的前提是什麼？",
-                options: ["無上限發放獎金", "極高的「人才密度」與誠實回饋", "每天強制加班", "嚴格的打卡制度"],
-                answer: 1,
-                explanation: "只有當團隊充滿高績效的「人才密度」並鼓勵坦誠溝通時，公司才能減少繁瑣規定，實現自由與責任。"
+                category: "理財與風險",
+                question: "《致富心態》認為，決定長期投資與商業決策成敗最關鍵的因素通常是？",
+                options: ["每天預測明天的股市漲跌", "使用最複雜的量化交易程式", "保持長期紀律、留有安全邊際並控制情緒", "把所有資金集中在單一熱門標的"],
+                answer: 2,
+                explanation: "長期穩健與安全邊際能幫助企業與個人度過黑天鵝事件，讓複利持續發揮作用。"
             }
         ];
 
@@ -508,7 +583,9 @@
         let score = 0;
         let answered = false;
 
-        // Canvas 動態背景設定
+        /* ==========================================
+           第四部分：Canvas 動態背景初始化
+           ========================================== */
         const container = document.getElementById('canvasContainer');
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -516,14 +593,14 @@
 
         function initParticles() {
             particles = [];
-            const count = Math.min(45, Math.floor((canvas.width * canvas.height) / 12000));
+            const count = Math.min(40, Math.floor((canvas.width * canvas.height) / 14000));
             for (let i = 0; i < count; i++) {
                 particles.push({
                     x: Math.random() * canvas.width,
                     y: Math.random() * canvas.height,
-                    vx: (Math.random() - 0.5) * 0.6,
-                    vy: (Math.random() - 0.5) * 0.6,
-                    r: Math.random() * 2 + 1
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    r: Math.random() * 1.8 + 1
                 });
             }
         }
@@ -538,7 +615,6 @@
         function animateBackground() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 背景細微連線網路
             ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
             ctx.lineWidth = 1;
             for (let i = 0; i < particles.length; i++) {
@@ -567,7 +643,6 @@
             requestAnimationFrame(animateBackground);
         }
 
-        // 開始測驗
         function startGame() {
             currentIndex = 0;
             score = 0;
@@ -584,7 +659,6 @@
             renderQuestion();
         }
 
-        // 顯示當前題目
         function renderQuestion() {
             answered = false;
             const q = quizQuestions[currentIndex];
@@ -605,7 +679,6 @@
             `).join('');
         }
 
-        // 選擇答案並顯示商業解析
         function selectOption(selectedIdx) {
             if (answered) return;
             answered = true;
@@ -643,7 +716,6 @@
             document.getElementById('feedbackBox').classList.remove('hidden');
         }
 
-        // 結束測驗並發放專屬折扣碼
         function endGame() {
             document.getElementById('quizOverlay').classList.add('hidden');
             document.getElementById('resultModal').classList.remove('hidden');
@@ -654,17 +726,17 @@
                 title = '🏆 頂尖商業決策者';
                 discountLabel = '恭喜解鎖最高禮遇！購書現享 85 折';
                 couponCode = 'BWVIP85';
-                desc = '你的策略思維非常敏銳！推薦閱讀下方《第五項修練》或《零規則》，將你的影響力進一步放大。';
+                desc = '你的策略思維非常敏銳！推薦閱讀下方商周重磅出版《零規則》或《底層邏輯》，將你的影響力進一步放大。';
             } else if (score >= 40) {
                 title = '🚀 潛力管理新星';
                 discountLabel = '恭喜解鎖專屬優惠！購書現享 9 折';
                 couponCode = 'BWPRO90';
-                desc = '你已經具備不錯的商業基礎。建議搭配《行銷管理學》或《定位》，把策略細節打磨得更精準。';
+                desc = '你已經具備不錯的商業基礎。建議搭配《行銷5.0》或《勾癮》，把策略細節打磨得更精準。';
             } else {
                 title = '🌱 商業進階探索者';
                 discountLabel = '恭喜解鎖學習鼓勵金！購書現折 50 元';
                 couponCode = 'BWNEW50';
-                desc = '商業決策需要不斷累積！推薦從《執行力的修練》開始建立核心架構，祝你閱讀愉快。';
+                desc = '商業決策需要不斷累積！推薦從《原子習慣》或《致富心態》開始建立核心思維，祝你閱讀愉快。';
             }
 
             document.getElementById('resultTitle').textContent = title;
@@ -673,7 +745,6 @@
             document.getElementById('resultDesc').textContent = desc;
         }
 
-        // 複製折扣碼（使用 execCommand 確保在所有環境與 iFrame 中都能成功複製）
         document.getElementById('copyCouponBtn').addEventListener('click', () => {
             const code = document.getElementById('couponCode').textContent.trim();
             const tempInput = document.createElement('textarea');
@@ -685,7 +756,6 @@
             showToast(`已成功複製折扣碼：${code}！`);
         });
 
-        // 綁定按鈕事件
         document.getElementById('startBtn').addEventListener('click', startGame);
         document.getElementById('overlayStartBtn').addEventListener('click', startGame);
         document.getElementById('restartBtn').addEventListener('click', startGame);
@@ -697,36 +767,141 @@
                 endGame();
             }
         });
-        document.getElementById('goToBooksBtn').addEventListener('click', () => {
-            const code = document.getElementById('couponCode').textContent.trim();
-            showToast(`已為你保留折扣碼 ${code}，挑完書就能直接使用！`);
+        document.getElementById('refreshCoversBtn').addEventListener('click', () => {
+            showToast('正在為你自動搜尋真實書封，請稍候...');
+            fetchRealBookCovers(true);
         });
 
-        // 切換「全部 / 僅顯示我的收藏」
         document.getElementById('showSavedBtn').addEventListener('click', (e) => {
             showingSavedOnly = !showingSavedOnly;
             const btn = e.currentTarget;
             if (showingSavedOnly) {
                 btn.classList.add('bg-amber-100', 'border-amber-500', 'text-amber-900');
-                btn.classList.remove('bg-white', 'border-slate-300', 'text-slate-700');
+                btn.classList.remove('bg-white', 'border-stone-300', 'text-stone-700');
             } else {
                 btn.classList.remove('bg-amber-100', 'border-amber-500', 'text-amber-900');
-                btn.classList.add('bg-white', 'border-slate-300', 'text-slate-700');
+                btn.classList.add('bg-white', 'border-stone-300', 'text-stone-700');
             }
             renderBooks(document.getElementById('bookCategorySelect').value);
         });
 
-        // 綁定書籍分類下拉式選單事件
         document.getElementById('bookCategorySelect').addEventListener('change', (e) => {
             renderBooks(e.target.value);
         });
 
-        // 當視窗載入或改變大小時初始化
+        /* ==========================================
+           第五部分：每日簽到拿折扣碼邏輯（使用 localStorage 紀錄進度）
+           ========================================== */
+        const CHECKIN_STORAGE_KEY = 'bw_daily_checkin_v1';
+        const dailyRewards = [
+            { day: 1, label: '折 20 元', code: 'BWDAY1_20' },
+            { day: 2, label: '折 25 元', code: 'BWDAY2_25' },
+            { day: 3, label: '95 折', code: 'BWDAY3_95' },
+            { day: 4, label: '折 35 元', code: 'BWDAY4_35' },
+            { day: 5, label: '92 折', code: 'BWDAY5_92' },
+            { day: 6, label: '折 50 元', code: 'BWDAY6_50' },
+            { day: 7, label: '85 折大禮', code: 'BWDAY7_VIP85' }
+        ];
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function loadCheckInState() {
+            try {
+                const raw = localStorage.getItem(CHECKIN_STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { streak: 0, lastDate: null, lastCode: '', lastLabel: '' };
+        }
+
+        function saveCheckInState(state) {
+            try {
+                localStorage.setItem(CHECKIN_STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function renderCheckInUI() {
+            const state = loadCheckInState();
+            const today = getTodayStr();
+            const hasCheckedInToday = state.lastDate === today;
+
+            document.getElementById('streakDisplay').innerHTML = `${state.streak} <span class="text-xs font-sans text-stone-500 font-normal">天</span>`;
+
+            const btn = document.getElementById('checkInBtn');
+            if (hasCheckedInToday) {
+                btn.textContent = '今日已簽到 ✓';
+                btn.disabled = true;
+            } else {
+                btn.textContent = '今日簽到';
+                btn.disabled = false;
+            }
+
+            const grid = document.getElementById('checkInDaysGrid');
+            grid.innerHTML = dailyRewards.map(item => {
+                const isDone = item.day <= state.streak;
+                const isNext = !hasCheckedInToday && item.day === (state.streak % 7) + 1;
+                return `
+                    <div class="rounded-xl p-2.5 text-center border transition ${
+                        isDone
+                            ? 'bg-amber-50 border-amber-400 text-amber-900'
+                            : isNext
+                                ? 'bg-white border-[#c8102e] ring-2 ring-[#c8102e]/20 text-[#0b0f19]'
+                                : 'bg-stone-50 border-stone-200 text-stone-400'
+                    }">
+                        <div class="text-[10px] font-bold tracking-wider mb-1">第 ${item.day} 天</div>
+                        <div class="text-xs font-extrabold ${isDone ? 'text-[#c8102e]' : ''}">${item.label}</div>
+                        <div class="text-[10px] mt-1">${isDone ? '✓ 已領' : isNext ? '可領取' : '未解鎖'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const rewardBox = document.getElementById('checkInRewardBox');
+            if (hasCheckedInToday && state.lastCode) {
+                rewardBox.classList.remove('hidden');
+                document.getElementById('checkInRewardDesc').textContent = `已獲得「${state.lastLabel}」專屬折扣碼：`;
+                document.getElementById('checkInCouponCode').textContent = state.lastCode;
+            } else {
+                rewardBox.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('checkInBtn').addEventListener('click', () => {
+            const state = loadCheckInState();
+            const today = getTodayStr();
+            if (state.lastDate === today) return;
+
+            const nextStreak = state.streak >= 7 ? 1 : state.streak + 1;
+            const reward = dailyRewards[nextStreak - 1];
+            const newState = {
+                streak: nextStreak,
+                lastDate: today,
+                lastCode: reward.code,
+                lastLabel: reward.label
+            };
+            saveCheckInState(newState);
+            renderCheckInUI();
+            showToast(`簽到成功！獲得「${reward.label}」折扣碼：${reward.code}`);
+        });
+
+        document.getElementById('copyCheckInCouponBtn').addEventListener('click', () => {
+            const code = document.getElementById('checkInCouponCode').textContent.trim();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`已成功複製簽到折扣碼：${code}！`);
+        });
+
         window.addEventListener('resize', resizeCanvas);
 
         window.onload = function() {
+            renderCheckInUI();
             renderBooks();
-            fetchRealBookCovers(); // 自動啟動抓取真實書封圖片
+            fetchRealBookCovers();
             resizeCanvas();
             animateBackground();
         };
