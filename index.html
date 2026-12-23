@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <!-- 確保在手機與電腦上都能完美縮放顯示 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商周商業洞察：知識接接樂與好書推薦</title>
+    <!-- 引入 Tailwind CSS 讓我們可以快速做出美觀的現代化介面 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 設定網頁字體與平滑捲動 */
+        body {
+            font-family: 'Inter', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #f4f6f9;
+        }
+        /* Canvas 遊戲畫布樣式 */
+        #gameCanvas {
+            touch-action: none; /* 防止手機滑動遊戲時螢幕跟著捲動 */
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            cursor: ew-resize;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <span class="bg-red-600 text-white font-bold px-2.5 py-1 rounded text-sm tracking-wider">BW 風格</span>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight">商業洞察：知識接接樂</h1>
+            </div>
+            <p class="text-xs md:text-sm text-slate-300">玩遊戲測驗商業敏銳度，解鎖專屬好書推薦</p>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 space-y-8">
+
+        <!-- 區塊一：Canvas 互動遊戲區 -->
+        <section class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
+            <!-- 遊戲資訊列（分數、時間、控制按鈕） -->
+            <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+                <div class="flex items-center gap-6">
+                    <div>
+                        <span class="text-xs text-slate-500 block font-semibold">商業洞察分數</span>
+                        <span id="scoreDisplay" class="text-2xl font-bold text-indigo-600">0</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block font-semibold">剩餘時間</span>
+                        <span id="timeDisplay" class="text-2xl font-bold text-rose-600">30s</span>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="startBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition transform active:scale-95">
+                        開始挑戰
+                    </button>
+                </div>
+            </div>
+
+            <!-- 遊戲畫布容器（會自動適應螢幕寬度） -->
+            <div id="canvasContainer" class="relative w-full h-[380px] md:h-[420px]">
+                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                <!-- 遊戲開始前的遮罩提示 -->
+                <div id="startOverlay" class="absolute inset-0 bg-slate-900/75 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-2">選擇你的商業挑戰主題</h2>
+                    <p class="text-slate-200 mb-4 max-w-md text-xs md:text-sm">
+                        左右移動滑鼠（或手指滑動）接住 <span class="text-emerald-400 font-bold">正確的商業要素</span> 加分，<br>
+                        避開 <span class="text-rose-400 font-bold">錯誤或干擾項</span>！
+                    </p>
+                    <!-- 商業主題選擇按鈕群 -->
+                    <div id="topicSelector" class="flex flex-wrap justify-center gap-2 mb-6">
+                        <button type="button" data-topic="7p" class="topic-btn bg-indigo-600 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full border-2 border-indigo-400 shadow transition">
+                            行銷學 7P
+                        </button>
+                        <button type="button" data-topic="swot" class="topic-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-bold px-4 py-2 rounded-full border-2 border-slate-600 transition">
+                            SWOT 策略
+                        </button>
+                        <button type="button" data-topic="trend" class="topic-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-bold px-4 py-2 rounded-full border-2 border-slate-600 transition">
+                            綜合商業趨勢
+                        </button>
+                    </div>
+                    <button id="overlayStartBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-lg text-lg transition transform hover:scale-105">
+                        立即開始 (30秒)
+                    </button>
+                </div>
+
+                <!-- 遊戲結束後的結算彈窗（取代 alert） -->
+                <div id="resultModal" class="hidden absolute inset-0 bg-slate-900/85 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center text-white p-6 text-center">
+                    <span class="text-sm uppercase tracking-widest text-amber-400 font-bold mb-1">挑戰結束</span>
+                    <h2 id="resultTitle" class="text-2xl md:text-3xl font-bold mb-2">商業新星</h2>
+                    <p class="text-lg mb-4">你的最終分數：<span id="finalScore" class="text-amber-400 font-bold text-2xl">0</span> 分</p>
+                    <p id="resultDesc" class="text-slate-200 text-sm md:text-base max-w-md mb-6 bg-white/10 p-4 rounded-xl">
+                        評語載入中...
+                    </p>
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <button id="restartBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
+                            再玩一次
+                        </button>
+                        <a href="#booksSection" id="goToBooksBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
+                            查看推薦書單 ↓
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊二：精選商業週刊好書推薦與購買區 -->
+        <section id="booksSection" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-red-600 rounded-full inline-block"></span>
+                        精選商業好書推薦
+                    </h2>
+                    <p class="text-slate-500 text-sm mt-1">可透過右側選單篩選企業經營管理類別，並前往博客來或誠品線上查詢</p>
+                </div>
+                <!-- 書籍類型下拉式選單 -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <label for="bookCategorySelect" class="text-sm font-bold text-slate-700 whitespace-nowrap">書籍類型：</label>
+                    <select id="bookCategorySelect" class="w-full sm:w-auto bg-white border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-4 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
+                        <option value="all">全部書籍類型</option>
+                        <option value="顧客關係經營">顧客關係經營</option>
+                        <option value="趨勢洞察">趨勢洞察</option>
+                        <option value="領導管理">領導管理</option>
+                        <option value="理財投資">理財投資</option>
+                        <option value="人資管理">人資管理</option>
+                        <option value="行銷策略">行銷策略</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 書籍卡片網格（手機 1 欄，平板 2 欄，電腦 3 欄） -->
+            <div id="bookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 這裡的內容會由下方的 JavaScript 自動產生，方便你以後新增或修改書單 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-6 mt-12 text-xs md:text-sm">
+        <p>© 2026 商業洞察互動企劃原型 | 本專案僅供學習與展示使用，書籍連結為示意網址</p>
+    </footer>
+
+    <!-- 自訂訊息提示框（用來取代 alert，當點擊連結或互動時提示） -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-5 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 text-sm">
+        提示訊息
+    </div>
+
+    <!-- JavaScript 核心邏輯 -->
+    <script>
+        /* ==========================================
+           第一部分：推薦書單資料（已換成真實經典商管好書，網頁會自動向 Google Books 抓取真實書封）
+           ========================================== */
+        const recommendedBooks = [
+            {
+                title: "執行力的修練",
+                searchQuery: "執行力的修練",
+                tag: "趨勢洞察",
+                author: "克里斯．麥切斯尼",
+                price: "NT$ 420",
+                summary: "在變動快速的商業環境中，透過「4DX 執行力四紀律」將策略真正落地，帶領團隊突破瓶頸。",
+                coverText: "執行力",
+                coverColor: "1e293b",
+                coverImage: "", // 網頁載入後會自動填入真實書封網址
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%9F%B7%E8%A1%8C%E5%8A%9B%E7%9A%84%E4%BF%AE%E7%B7%B4/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%9F%B7%E8%A1%8C%E5%8A%9B%E7%9A%84%E4%BF%AE%E7%B7%B4"
+            },
+            {
+                title: "第五項修練",
+                searchQuery: "第五項修練 彼得聖吉",
+                tag: "領導管理",
+                author: "彼得．聖吉",
+                price: "NT$ 550",
+                summary: "學習型組織的藝術與實務經典，幫助領導者建立系統思考能力，打造能持續進化的高績效團隊。",
+                coverText: "第五項修練",
+                coverColor: "b91c1c",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E7%AC%AC%E4%BA%94%E9%A0%85%E4%BF%AE%E7%B7%B4/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E7%AC%AC%E4%BA%94%E9%A0%85%E4%BF%AE%E7%B7%B4"
+            },
+            {
+                title: "致富心態",
+                searchQuery: "致富心態",
+                tag: "理財投資",
+                author: "摩根．豪瑟",
+                price: "NT$ 400",
+                summary: "關於財富、貪婪與幸福的 20 堂理財課，教你用正確的心理素質與長期思維累積真正財富。",
+                coverText: "致富心態",
+                coverColor: "047857",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E8%87%B4%E5%AF%8C%E5%BF%83%E6%85%8B/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E8%87%B4%E5%AF%8C%E5%BF%83%E6%85%8B"
+            },
+            {
+                title: "行銷管理學",
+                searchQuery: "行銷管理 科特勒",
+                tag: "顧客關係經營",
+                author: "菲利普．科特勒",
+                price: "NT$ 680",
+                summary: "行銷學之父經典鉅作，深入解析顧客價值創造、關係經營與現代數位行銷實戰架構。",
+                coverText: "行銷管理",
+                coverColor: "0284c7",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E8%A1%8C%E9%8A%B7%E7%AE%A1%E7%90%86%20%E7%A7%91%E7%89%B9%E5%8B%92/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E8%A1%8C%E9%8A%B7%E7%AE%A1%E7%90%86"
+            },
+            {
+                title: "零規則",
+                searchQuery: "零規則 Netflix",
+                tag: "人資管理",
+                author: "里德．海斯汀",
+                price: "NT$ 450",
+                summary: "揭密 Netflix 人才密度與自由責任文化，顛覆傳統人資考核制度的現代企業管理聖經。",
+                coverText: "零規則",
+                coverColor: "7c3aed",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E9%9B%B6%E8%A6%8F%E5%89%87/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E9%9B%B6%E8%A6%8F%E5%89%87"
+            },
+            {
+                title: "定位",
+                searchQuery: "定位 賴茲",
+                tag: "行銷策略",
+                author: "艾．賴茲, 傑克．屈特",
+                price: "NT$ 380",
+                summary: "商史上最具影響力的行銷策略經典，教你在消費者心智中搶佔第一順位，建立品牌護城河。",
+                coverText: "定位策略",
+                coverColor: "d97706",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%AE%9A%E4%BD%8D%20%E8%B3%B4%E8%8C%B2/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%AE%9A%E4%BD%8D%20%E8%B3%B4%E8%8C%B2"
+            }
+        ];
+
+        // 透過 Google Books 公開 API 自動抓取真實書籍封面圖片
+        async function fetchRealBookCovers() {
+            const currentCategory = document.getElementById('bookCategorySelect').value;
+            await Promise.all(recommendedBooks.map(async (book) => {
+                try {
+                    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(book.searchQuery)}&maxResults=1`);
+                    const data = await res.json();
+                    const thumbnail = data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
+                    if (thumbnail) {
+                        // 將 http 轉為 https 避免瀏覽器安全性阻擋
+                        book.coverImage = thumbnail.replace('http://', 'https://');
+                    }
+                } catch (err) {
+                    // 若網路或 API 無法連線，靜默保留預設立體書封即可
+                }
+            }));
+            // 抓完後重新渲染目前選中的分類畫面
+            renderBooks(currentCategory);
+        }
+
+        // 將書單渲染到網頁上（支援依分類篩選 + 真實書封圖片自動備援）
+        function renderBooks(category = 'all') {
+            const bookGrid = document.getElementById('bookGrid');
+            const filteredBooks = category === 'all'
+                ? recommendedBooks
+                : recommendedBooks.filter(book => book.tag === category);
+
+            bookGrid.innerHTML = filteredBooks.map(book => `
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition">
+                    <!-- 書籍封面區：有填寫 coverImage 就顯示真實圖片，失效或留空則自動顯示立體 CSS 書封 -->
+                    <div class="relative h-48 flex items-center justify-center p-5 overflow-hidden" style="background-color: #${book.coverColor};">
+                        ${book.coverImage ? `
+                            <img src="${book.coverImage}" alt="${book.title}"
+                                 class="h-40 w-auto object-contain rounded shadow-2xl transform hover:scale-105 transition duration-300"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        ` : ''}
+                        <!-- 備援的精緻立體書本造型 -->
+                        <div class="relative w-32 h-36 bg-white/10 border border-white/25 rounded-r-md rounded-l-sm shadow-2xl flex-col justify-between p-3 text-white transform -rotate-2 hover:rotate-0 transition duration-300"
+                             style="display: ${book.coverImage ? 'none' : 'flex'};">
+                            <div class="absolute left-0 top-0 bottom-0 w-2 bg-black/25 rounded-l-sm"></div>
+                            <span class="text-[10px] font-bold tracking-wider text-white/80 pl-1.5 uppercase">${book.tag}</span>
+                            <h3 class="text-sm font-bold leading-snug pl-1.5 drop-shadow">${book.coverText}</h3>
+                            <span class="text-[9px] text-white/75 pl-1.5 truncate border-t border-white/20 pt-1">${book.author}</span>
+                        </div>
+                        <span class="absolute top-3 left-3 bg-white/95 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
+                            ${book.tag}
+                        </span>
+                    </div>
+                    <!-- 書籍書名與簡介 -->
+                    <div class="p-4 flex flex-col flex-grow justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug">${book.title}</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${book.summary}</p>
+                        </div>
+                        <div class="flex flex-col gap-3 pt-3 border-t border-slate-100">
+                            <span class="text-red-600 font-bold text-lg">${book.price}</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="${book.booksLink}" target="_blank" rel="noopener noreferrer" 
+                                   onclick="showToast('正在前往【博客來】搜尋《${book.title}》')"
+                                   class="text-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg transition">
+                                    博客來 ↗
+                                </a>
+                                <a href="${book.esliteLink}" target="_blank" rel="noopener noreferrer" 
+                                   onclick="showToast('正在前往【誠品線上】搜尋《${book.title}》')"
+                                   class="text-center bg-amber-800 hover:bg-amber-900 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg transition">
+                                    誠品線上 ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // 顯示右下角提示訊息的函式
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        /* ==========================================
+           第二部分：Canvas 互動遊戲核心邏輯
+           ========================================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        // 遊戲狀態變數
+        let isPlaying = false;
+        let score = 0;
+        let timeLeft = 30;
+        let animationId;
+        let timerInterval;
+        let spawnTimer = 0;
+
+        // 玩家（商業靈感接收籃）
+        const player = {
+            x: 0,
+            y: 0,
+            width: 90,
+            height: 22,
+            color: '#f59e0b'
+        };
+
+        // 掉落物陣列
+        let items = [];
+
+        // 多主題商業知識題庫
+        const gameTopics = {
+            '7p': {
+                name: '行銷學 7P',
+                platformLabel: '7P 行銷箱',
+                items: [
+                    { label: 'Product 產品', score: 15, color: '#10b981', speed: 3.2 },
+                    { label: 'Price 價格', score: 15, color: '#38bdf8', speed: 3.4 },
+                    { label: 'Place 通路', score: 15, color: '#a78bfa', speed: 3.5 },
+                    { label: 'Promotion 推廣', score: 15, color: '#fbbf24', speed: 3.8 },
+                    { label: 'People 人員', score: 20, color: '#34d399', speed: 4.0 },
+                    { label: 'Process 流程', score: 20, color: '#60a5fa', speed: 4.2 },
+                    { label: 'Physical 展示', score: 20, color: '#c084fc', speed: 4.4 },
+                    { label: '❌ 盲目降價', score: -15, color: '#f43f5e', speed: 3.5 },
+                    { label: '❌ 囤貨積壓', score: -15, color: '#fb7185', speed: 3.2 },
+                    { label: '❌ 忽略客訴', score: -10, color: '#f43f5e', speed: 3.0 }
+                ]
+            },
+            'swot': {
+                name: 'SWOT 策略分析',
+                platformLabel: '策略雷達',
+                items: [
+                    { label: 'S 內部優勢', score: 15, color: '#10b981', speed: 3.4 },
+                    { label: 'W 內部劣勢', score: 15, color: '#f59e0b', speed: 3.5 },
+                    { label: 'O 外部機會', score: 20, color: '#38bdf8', speed: 3.8 },
+                    { label: 'T 外部威脅', score: 20, color: '#a78bfa', speed: 4.0 },
+                    { label: '❌ 憑直覺猜', score: -15, color: '#f43f5e', speed: 3.4 },
+                    { label: '❌ 拒絕改變', score: -15, color: '#fb7185', speed: 3.2 }
+                ]
+            },
+            'trend': {
+                name: '綜合商業趨勢',
+                platformLabel: '商業視野',
+                items: [
+                    { label: '💡 靈感', score: 10, color: '#10b981', speed: 3.2 },
+                    { label: '📈 趨勢', score: 15, color: '#38bdf8', speed: 3.8 },
+                    { label: '💰 財富', score: 20, color: '#fbbf24', speed: 4.5 },
+                    { label: '📉 拖延', score: -15, color: '#f43f5e', speed: 3.5 },
+                    { label: '⚠️ 盲從', score: -10, color: '#fb7185', speed: 3.0 }
+                ]
+            }
+        };
+
+        let currentTopicKey = '7p'; // 預設主題為行銷學 7P
+        let itemTypes = gameTopics[currentTopicKey].items;
+
+        // 動態調整 Canvas 大小以符合各種螢幕
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            player.y = canvas.height - 45;
+            if (player.x === 0 || player.x > canvas.width - player.width) {
+                player.x = (canvas.width - player.width) / 2;
+            }
+        }
+
+        // 監聽滑鼠移動
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isPlaying) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            player.x = Math.max(0, Math.min(canvas.width - player.width, mouseX - player.width / 2));
+        });
+
+        // 監聽手機觸控滑動
+        canvas.addEventListener('touchmove', (e) => {
+            if (!isPlaying) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touchX = e.touches[0].clientX - rect.left;
+            player.x = Math.max(0, Math.min(canvas.width - player.width, touchX - player.width / 2));
+        }, { passive: false });
+
+        // 產生一個新的掉落物（加寬方塊以容納 7P 與 SWOT 專有名詞）
+        function spawnItem() {
+            const type = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+            const boxWidth = type.label.length > 6 ? 116 : 86;
+            items.push({
+                x: Math.random() * Math.max(20, canvas.width - boxWidth - 20) + 10,
+                y: -30,
+                width: boxWidth,
+                height: 30,
+                ...type
+            });
+        }
+
+        // 繪製遊戲畫面
+        function draw() {
+            // 清空畫布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 繪製背景網格裝飾（增添科技與商業感）
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            // 繪製玩家接收平台
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 10);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(gameTopics[currentTopicKey].platformLabel, player.x + player.width / 2, player.y + 15);
+
+            // 繪製所有掉落物
+            items.forEach(item => {
+                ctx.fillStyle = item.color;
+                ctx.beginPath();
+                ctx.roundRect(item.x, item.y, item.width, item.height, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.label, item.x + item.width / 2, item.y + 19);
+            });
+        }
+
+        // 更新遊戲邏輯
+        function update() {
+            if (!isPlaying) return;
+
+            spawnTimer++;
+            if (spawnTimer > 38) { // 控制掉落頻率
+                spawnItem();
+                spawnTimer = 0;
+            }
+
+            // 移動每個掉落物並檢查碰撞
+            for (let i = items.length - 1; i >= 0; i--) {
+                const item = items[i];
+                item.y += item.speed;
+
+                // 檢查是否被玩家接住
+                const hitPlayer = (
+                    item.y + item.height >= player.y &&
+                    item.y <= player.y + player.height &&
+                    item.x + item.width >= player.x &&
+                    item.x <= player.x + player.width
+                );
+
+                if (hitPlayer) {
+                    score += item.score;
+                    document.getElementById('scoreDisplay').textContent = score;
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                // 如果掉出畫面底部就移除
+                if (item.y > canvas.height) {
+                    items.splice(i, 1);
+                }
+            }
+
+            draw();
+            animationId = requestAnimationFrame(update);
+        }
+
+        // 開始遊戲
+        function startGame() {
+            isPlaying = true;
+            score = 0;
+            timeLeft = 30;
+            items = [];
+            spawnTimer = 0;
+
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('timeDisplay').textContent = timeLeft + 's';
+            document.getElementById('startOverlay').classList.add('hidden');
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('startBtn').textContent = '重新開始';
+
+            resizeCanvas();
+
+            // 倒數計時器
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timeDisplay').textContent = timeLeft + 's';
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            cancelAnimationFrame(animationId);
+            update();
+        }
+
+        // 結束遊戲並顯示推薦結果
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            cancelAnimationFrame(animationId);
+
+            document.getElementById('finalScore').textContent = score;
+
+            // 根據分數給予不同的商業評語與推薦建議
+            const topicName = gameTopics[currentTopicKey].name;
+            let title = '';
+            let desc = '';
+            if (score >= 180) {
+                title = '🏆 頂尖商業領袖';
+                desc = `太強了！你在「${topicName}」挑戰中展現了極高的敏銳度。推薦你閱讀下方《致富心態》進一步擴大戰果！`;
+            } else if (score >= 80) {
+                title = '🚀 潛力商業新星';
+                desc = `表現很棒！你已經能掌握「${topicName}」的核心觀念。建議閱讀《第五項修練》來強化你的系統思考與影響力。`;
+            } else {
+                title = '🌱 商業探索入門者';
+                desc = `別氣餒，商業世界充滿干擾！推薦你從《執行力的修練》開始，重新補強「${topicName}」的知識護城河。`;
+            }
+
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultDesc').textContent = desc;
+            document.getElementById('resultModal').classList.remove('hidden');
+        }
+
+        // 綁定主題切換按鈕
+        document.querySelectorAll('.topic-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentTopicKey = btn.dataset.topic;
+                itemTypes = gameTopics[currentTopicKey].items;
+
+                // 更新按鈕高亮樣式
+                document.querySelectorAll('.topic-btn').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'border-indigo-400', 'text-white');
+                    b.classList.add('bg-slate-800/80', 'border-slate-600', 'text-slate-200');
+                });
+                btn.classList.remove('bg-slate-800/80', 'border-slate-600', 'text-slate-200');
+                btn.classList.add('bg-indigo-600', 'border-indigo-400', 'text-white');
+                draw();
+            });
+        });
+
+        // 綁定按鈕點擊事件
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('overlayStartBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('goToBooksBtn').addEventListener('click', () => {
+            document.getElementById('resultModal').classList.add('hidden');
+        });
+
+        // 綁定書籍分類下拉式選單事件
+        document.getElementById('bookCategorySelect').addEventListener('change', (e) => {
+            renderBooks(e.target.value);
+        });
+
+        // 當視窗載入或改變大小時初始化
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            draw();
+        });
+
+        window.onload = function() {
+            renderBooks();
+            fetchRealBookCovers(); // 自動啟動抓取真實書封圖片
+            resizeCanvas();
+            draw();
+        };
+    </script>
+</body>
+</html>
