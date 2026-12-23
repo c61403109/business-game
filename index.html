@@ -194,6 +194,8 @@
             {
                 title: "執行力的修練",
                 searchQuery: "執行力的修練",
+                fallbackQuery: "The 4 Disciplines of Execution",
+                isbn: "9781451627053",
                 tag: "趨勢洞察",
                 author: "克里斯．麥切斯尼",
                 price: "NT$ 420",
@@ -207,6 +209,8 @@
             {
                 title: "第五項修練",
                 searchQuery: "第五項修練 彼得聖吉",
+                fallbackQuery: "The Fifth Discipline Peter Senge",
+                isbn: "9780385517256",
                 tag: "領導管理",
                 author: "彼得．聖吉",
                 price: "NT$ 550",
@@ -220,6 +224,8 @@
             {
                 title: "致富心態",
                 searchQuery: "致富心態",
+                fallbackQuery: "The Psychology of Money Morgan Housel",
+                isbn: "9780857197689",
                 tag: "理財投資",
                 author: "摩根．豪瑟",
                 price: "NT$ 400",
@@ -233,6 +239,8 @@
             {
                 title: "行銷管理學",
                 searchQuery: "行銷管理 科特勒",
+                fallbackQuery: "Marketing Management Philip Kotler",
+                isbn: "9780133856460",
                 tag: "顧客關係經營",
                 author: "菲利普．科特勒",
                 price: "NT$ 680",
@@ -246,6 +254,8 @@
             {
                 title: "零規則",
                 searchQuery: "零規則 Netflix",
+                fallbackQuery: "No Rules Rules Reed Hastings",
+                isbn: "9781984877864",
                 tag: "人資管理",
                 author: "里德．海斯汀",
                 price: "NT$ 450",
@@ -259,6 +269,8 @@
             {
                 title: "定位",
                 searchQuery: "定位 賴茲",
+                fallbackQuery: "Positioning Al Ries Jack Trout",
+                isbn: "9780071373586",
                 tag: "行銷策略",
                 author: "艾．賴茲, 傑克．屈特",
                 price: "NT$ 380",
@@ -271,20 +283,45 @@
             }
         ];
 
-        // 透過 Google Books 公開 API 自動抓取真實書籍封面圖片
+        // 協助從 Google Books API 尋找有附封面縮圖的書籍
+        async function queryGoogleBooksCover(query) {
+            try {
+                const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5`);
+                if (!res.ok) return "";
+                const data = await res.json();
+                const items = data.items || [];
+                for (const item of items) {
+                    const links = item.volumeInfo?.imageLinks;
+                    const thumb = links?.thumbnail || links?.smallThumbnail;
+                    if (thumb) {
+                        return thumb.replace('http://', 'https://');
+                    }
+                }
+            } catch (err) {
+                return "";
+            }
+            return "";
+        }
+
+        // 透過多重來源（Open Library ISBN / Google Books 中英文搜尋）自動抓取真實書籍封面圖片
         async function fetchRealBookCovers() {
             const currentCategory = document.getElementById('bookCategorySelect').value;
             await Promise.all(recommendedBooks.map(async (book) => {
-                try {
-                    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(book.searchQuery)}&maxResults=1`);
-                    const data = await res.json();
-                    const thumbnail = data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
-                    if (thumbnail) {
-                        // 將 http 轉為 https 避免瀏覽器安全性阻擋
-                        book.coverImage = thumbnail.replace('http://', 'https://');
-                    }
-                } catch (err) {
-                    // 若網路或 API 無法連線，靜默保留預設立體書封即可
+                // 1. 先嘗試 Google Books 中文關鍵字（搜尋前 5 筆並挑選有圖片的）
+                let cover = await queryGoogleBooksCover(book.searchQuery);
+
+                // 2. 若中文版剛好沒圖，改抓英文原版書名（覆蓋率極高）
+                if (!cover && book.fallbackQuery) {
+                    cover = await queryGoogleBooksCover(book.fallbackQuery);
+                }
+
+                // 3. 若 Google Books 仍無回應，改用 Open Library 公開 ISBN 書封
+                if (!cover && book.isbn) {
+                    cover = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false`;
+                }
+
+                if (cover) {
+                    book.coverImage = cover;
                 }
             }));
             // 抓完後重新渲染目前選中的分類畫面
