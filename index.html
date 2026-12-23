@@ -69,7 +69,7 @@
             </button>
         </section>
 
-        <!-- 區塊一（新增）：每日簽到拿折扣碼活動 -->
+        <!-- 區塊一：每日簽到拿折扣碼活動 -->
         <section id="checkInSection" class="bg-white rounded-3xl shadow-[0_12px_40px_-15px_rgba(0,0,0,0.08)] p-6 md:p-8 border border-amber-500/30">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
@@ -142,7 +142,7 @@
             </div>
         </section>
 
-        <!-- 區塊三（移至最下方）：Canvas 互動測驗區 -->
+        <!-- 區塊三（位於最下方）：Canvas 互動測驗區 -->
         <section class="bg-white rounded-3xl shadow-[0_12px_40px_-15px_rgba(0,0,0,0.08)] p-5 md:p-8 border border-stone-200/80">
             <!-- 資訊列 -->
             <div class="flex flex-wrap justify-between items-center mb-6 pb-5 border-b border-stone-100 gap-4">
@@ -361,9 +361,8 @@
                     const links = item.volumeInfo?.imageLinks;
                     const thumb = links?.thumbnail || links?.smallThumbnail;
                     if (thumb) {
-                        // 轉成高畫質並透過免費圖片代理降低防盜連破圖機率
-                        const cleanUrl = thumb.replace('http://', 'https://').replace('&edge=curl', '');
-                        return `https://images.weserv.nl/?url=${encodeURIComponent(cleanUrl)}`;
+                        // 直接回傳 Google Books HTTPS 封面網址（避免外部代理伺服器阻擋）
+                        return thumb.replace('http://', 'https://').replace('&edge=curl', '');
                     }
                 }
             } catch (err) {
@@ -388,8 +387,7 @@
                     cover = await queryGoogleBooksCover(book.fallbackQuery);
                 }
                 if (!cover && book.isbn) {
-                    const olUrl = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false`;
-                    cover = `https://images.weserv.nl/?url=${encodeURIComponent(olUrl)}`;
+                    cover = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false`;
                 }
 
                 if (cover) {
@@ -399,7 +397,11 @@
                 }
             }
             if (showFeedback) {
-                showToast(`已完成自動找圖，共嘗試更新 ${foundCount} / ${recommendedBooks.length} 本書封`);
+                if (foundCount > 0) {
+                    showToast(`已完成自動找圖，共更新 ${foundCount} / ${recommendedBooks.length} 本書封`);
+                } else {
+                    showToast('目前預覽環境可能阻擋外部圖庫，建議直接貼上真實網址或上傳至 GitHub 測試');
+                }
             }
         }
 
