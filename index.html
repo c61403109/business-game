@@ -69,44 +69,7 @@
             </button>
         </section>
 
-        <!-- 區塊一：每日簽到拿折扣碼活動 -->
-        <section id="checkInSection" class="bg-white rounded-3xl shadow-[0_12px_40px_-15px_rgba(0,0,0,0.08)] p-6 md:p-8 border border-amber-500/30">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div>
-                    <span class="text-[11px] uppercase tracking-[0.2em] text-amber-600 font-bold block mb-1">Daily Check-in Rewards</span>
-                    <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-[#0b0f19]">每日簽到領購書金</h2>
-                    <p class="text-stone-500 text-sm mt-1">每天登入簽到立即獲得專屬折扣碼，連續簽到 7 天解鎖最高 <span class="text-[#c8102e] font-bold">85 折</span> 大禮！</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <div class="text-right mr-2">
-                        <span class="text-[11px] text-stone-400 block font-bold tracking-wider">已連續簽到</span>
-                        <span id="streakDisplay" class="font-serif-title text-2xl font-bold text-[#c8102e]">0 <span class="text-xs font-sans text-stone-500 font-normal">天</span></span>
-                    </div>
-                    <button id="checkInBtn" type="button" class="bg-gradient-to-r from-[#c8102e] to-[#9e0c24] hover:from-[#dc143c] hover:to-[#b00e28] text-white font-bold py-2.5 px-7 rounded-full shadow-md text-sm tracking-wider transition transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
-                        今日簽到
-                    </button>
-                </div>
-            </div>
-
-            <!-- 7 天簽到進度格子 -->
-            <div id="checkInDaysGrid" class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 mb-5">
-                <!-- 由 JavaScript 動態產生 -->
-            </div>
-
-            <!-- 今日已領取的折扣碼提示列 -->
-            <div id="checkInRewardBox" class="hidden bg-amber-50 border border-amber-300/80 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="text-sm text-stone-700">
-                    <span class="font-bold text-amber-800 mr-1.5">🎉 今日簽到成功！</span>
-                    <span id="checkInRewardDesc">已獲得專屬購書折扣碼：</span>
-                    <span id="checkInCouponCode" class="font-mono font-extrabold text-[#c8102e] bg-white px-2.5 py-0.5 rounded border border-amber-300 ml-1 tracking-wider">BWDAY10</span>
-                </div>
-                <button id="copyCheckInCouponBtn" type="button" class="bg-[#0b0f19] hover:bg-slate-800 text-amber-300 text-xs font-bold px-4 py-1.5 rounded-full tracking-wider transition">
-                    複製折扣碼
-                </button>
-            </div>
-        </section>
-
-        <!-- 區塊二：精選商業好書推薦與購買區 -->
+        <!-- 區塊一：精選商業好書推薦與購買區 -->
         <section id="booksSection" class="space-y-6 pt-2">
             <div class="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-stone-200">
                 <div>
@@ -848,117 +811,9 @@
             renderBooks(e.target.value);
         });
 
-        /* ==========================================
-           第五部分：每日簽到拿折扣碼邏輯（使用 localStorage 紀錄進度）
-           ========================================== */
-        const CHECKIN_STORAGE_KEY = 'bw_daily_checkin_v1';
-        const dailyRewards = [
-            { day: 1, label: '折 20 元', code: 'BWDAY1_20' },
-            { day: 2, label: '折 25 元', code: 'BWDAY2_25' },
-            { day: 3, label: '95 折', code: 'BWDAY3_95' },
-            { day: 4, label: '折 35 元', code: 'BWDAY4_35' },
-            { day: 5, label: '92 折', code: 'BWDAY5_92' },
-            { day: 6, label: '折 50 元', code: 'BWDAY6_50' },
-            { day: 7, label: '85 折大禮', code: 'BWDAY7_VIP85' }
-        ];
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function loadCheckInState() {
-            try {
-                const raw = localStorage.getItem(CHECKIN_STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
-            } catch (e) {}
-            return { streak: 0, lastDate: null, lastCode: '', lastLabel: '' };
-        }
-
-        function saveCheckInState(state) {
-            try {
-                localStorage.setItem(CHECKIN_STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {}
-        }
-
-        function renderCheckInUI() {
-            const state = loadCheckInState();
-            const today = getTodayStr();
-            const hasCheckedInToday = state.lastDate === today;
-
-            document.getElementById('streakDisplay').innerHTML = `${state.streak} <span class="text-xs font-sans text-stone-500 font-normal">天</span>`;
-
-            const btn = document.getElementById('checkInBtn');
-            if (hasCheckedInToday) {
-                btn.textContent = '今日已簽到 ✓';
-                btn.disabled = true;
-            } else {
-                btn.textContent = '今日簽到';
-                btn.disabled = false;
-            }
-
-            const grid = document.getElementById('checkInDaysGrid');
-            grid.innerHTML = dailyRewards.map(item => {
-                const isDone = item.day <= state.streak;
-                const isNext = !hasCheckedInToday && item.day === (state.streak % 7) + 1;
-                return `
-                    <div class="rounded-xl p-2.5 text-center border transition ${
-                        isDone
-                            ? 'bg-amber-50 border-amber-400 text-amber-900'
-                            : isNext
-                                ? 'bg-white border-[#c8102e] ring-2 ring-[#c8102e]/20 text-[#0b0f19]'
-                                : 'bg-stone-50 border-stone-200 text-stone-400'
-                    }">
-                        <div class="text-[10px] font-bold tracking-wider mb-1">第 ${item.day} 天</div>
-                        <div class="text-xs font-extrabold ${isDone ? 'text-[#c8102e]' : ''}">${item.label}</div>
-                        <div class="text-[10px] mt-1">${isDone ? '✓ 已領' : isNext ? '可領取' : '未解鎖'}</div>
-                    </div>
-                `;
-            }).join('');
-
-            const rewardBox = document.getElementById('checkInRewardBox');
-            if (hasCheckedInToday && state.lastCode) {
-                rewardBox.classList.remove('hidden');
-                document.getElementById('checkInRewardDesc').textContent = `已獲得「${state.lastLabel}」專屬折扣碼：`;
-                document.getElementById('checkInCouponCode').textContent = state.lastCode;
-            } else {
-                rewardBox.classList.add('hidden');
-            }
-        }
-
-        document.getElementById('checkInBtn').addEventListener('click', () => {
-            const state = loadCheckInState();
-            const today = getTodayStr();
-            if (state.lastDate === today) return;
-
-            const nextStreak = state.streak >= 7 ? 1 : state.streak + 1;
-            const reward = dailyRewards[nextStreak - 1];
-            const newState = {
-                streak: nextStreak,
-                lastDate: today,
-                lastCode: reward.code,
-                lastLabel: reward.label
-            };
-            saveCheckInState(newState);
-            renderCheckInUI();
-            showToast(`簽到成功！獲得「${reward.label}」折扣碼：${reward.code}`);
-        });
-
-        document.getElementById('copyCheckInCouponBtn').addEventListener('click', () => {
-            const code = document.getElementById('checkInCouponCode').textContent.trim();
-            const tempInput = document.createElement('textarea');
-            tempInput.value = code;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast(`已成功複製簽到折扣碼：${code}！`);
-        });
-
         window.addEventListener('resize', resizeCanvas);
 
         window.onload = function() {
-            renderCheckInUI();
             renderBooks();
             fetchRealBookCovers();
             resizeCanvas();
