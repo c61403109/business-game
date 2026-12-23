@@ -9,6 +9,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* 設定網頁字體與平滑捲動 */
+        html {
+            scroll-behavior: smooth;
+        }
         body {
             font-family: 'Inter', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
             background-color: #f4f6f9;
@@ -37,6 +40,17 @@
 
     <!-- 主要內容區 -->
     <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 space-y-8">
+
+        <!-- 每日一句商業金句橫幅 -->
+        <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-sm md:text-base">
+                <span class="bg-red-600/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap tracking-wider">每日金句</span>
+                <p id="dailyQuoteText" class="text-slate-100 font-medium leading-snug">「策略的本質，在於選擇『不做』什麼。」—— 麥可．波特</p>
+            </div>
+            <button id="nextQuoteBtn" type="button" class="text-xs font-semibold text-amber-300 hover:text-amber-200 border border-amber-400/40 hover:border-amber-300 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+                換一句 ↻
+            </button>
+        </section>
 
         <!-- 區塊一：Canvas 互動測驗區 -->
         <section class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
@@ -81,6 +95,10 @@
                 <!-- 測驗進行中介面 -->
                 <div id="quizOverlay" class="hidden relative z-10 w-full min-h-[420px] md:min-h-[440px] bg-slate-900/80 backdrop-blur-sm rounded-2xl flex flex-col justify-between text-white p-5 md:p-8">
                     <div>
+                        <!-- 動態作答進度條 -->
+                        <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden mb-4">
+                            <div id="quizProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-amber-400 to-red-500 transition-all duration-500" style="width: 20%;"></div>
+                        </div>
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span id="questionCategory" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">
                                 行銷學 7P
@@ -153,9 +171,12 @@
                     <p class="text-slate-500 text-sm mt-1">可透過右側選單篩選企業經營管理類別，並前往博客來或誠品線上查詢</p>
                 </div>
                 <!-- 書籍類型下拉式選單 -->
-                <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <label for="bookCategorySelect" class="text-sm font-bold text-slate-700 whitespace-nowrap">書籍類型：</label>
-                    <select id="bookCategorySelect" class="w-full sm:w-auto bg-white border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-4 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button id="showSavedBtn" type="button" class="bg-white border border-slate-300 hover:border-amber-500 text-slate-700 text-sm font-bold rounded-xl px-3.5 py-2.5 shadow-sm transition whitespace-nowrap">
+                        ★ 我的收藏 (<span id="savedCount">0</span>)
+                    </button>
+                    <label for="bookCategorySelect" class="text-sm font-bold text-slate-700 whitespace-nowrap ml-1">書籍類型：</label>
+                    <select id="bookCategorySelect" class="flex-1 sm:flex-initial bg-white border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-4 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
                         <option value="all">全部書籍類型</option>
                         <option value="顧客關係經營">顧客關係經營</option>
                         <option value="趨勢洞察">趨勢洞察</option>
@@ -329,14 +350,45 @@
         }
 
         // 將書單渲染到網頁上（支援依分類篩選 + 真實書封圖片自動備援）
+        let savedBookTitles = [];
+        let showingSavedOnly = false;
+
+        function toggleSaveBook(title) {
+            if (savedBookTitles.includes(title)) {
+                savedBookTitles = savedBookTitles.filter(t => t !== title);
+                showToast(`已將《${title}》從收藏移除`);
+            } else {
+                savedBookTitles.push(title);
+                showToast(`已將《${title}》加入我的收藏！`);
+            }
+            document.getElementById('savedCount').textContent = savedBookTitles.length;
+            renderBooks(document.getElementById('bookCategorySelect').value);
+        }
+
         function renderBooks(category = 'all') {
             const bookGrid = document.getElementById('bookGrid');
-            const filteredBooks = category === 'all'
+            let filteredBooks = category === 'all'
                 ? recommendedBooks
                 : recommendedBooks.filter(book => book.tag === category);
 
-            bookGrid.innerHTML = filteredBooks.map(book => `
-                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition">
+            if (showingSavedOnly) {
+                filteredBooks = filteredBooks.filter(book => savedBookTitles.includes(book.title));
+            }
+
+            if (filteredBooks.length === 0) {
+                bookGrid.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
+                        <p class="font-bold text-slate-700 mb-1">目前這個分類還沒有收藏的書籍</p>
+                        <p class="text-xs">點擊任一本書卡片右上角的「☆ 收藏」，就能把它加進你的專屬閱讀清單喔！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            bookGrid.innerHTML = filteredBooks.map(book => {
+                const isSaved = savedBookTitles.includes(book.title);
+                return `
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-1 transition duration-300">
                     <!-- 書籍封面區：有填寫 coverImage 就顯示真實圖片，失效或留空則自動顯示立體 CSS 書封 -->
                     <div class="relative h-48 flex items-center justify-center p-5 overflow-hidden" style="background-color: #${book.coverColor};">
                         ${book.coverImage ? `
@@ -355,6 +407,10 @@
                         <span class="absolute top-3 left-3 bg-white/95 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
                             ${book.tag}
                         </span>
+                        <button type="button" onclick="toggleSaveBook('${book.title}')"
+                                class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm transition ${isSaved ? 'bg-amber-400 text-slate-900' : 'bg-slate-900/60 text-white hover:bg-slate-900/85'}">
+                            ${isSaved ? '★ 已收藏' : '☆ 收藏'}
+                        </button>
                     </div>
                     <!-- 書籍書名與簡介 -->
                     <div class="p-4 flex flex-col flex-grow justify-between gap-3">
@@ -379,107 +435,23 @@
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `;
+            }).join('');
         }
 
-        // 顯示右下角提示訊息的函式
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
-        /* ==========================================
-           第二部分：Canvas 動態背景 + 實戰商業決策問答核心邏輯
-           ========================================== */
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const container = document.getElementById('canvasContainer');
-
-        // 實戰商業決策題庫（涵蓋行銷 7P、SWOT、領導管理、顧客關係）
-        const quizQuestions = [
-            {
-                category: "行銷學 7P",
-                question: "一間主打高單價的咖啡品牌，為了提升顧客在店內的整體感受，決定重新設計門市裝潢、播放輕音樂並優化外帶杯材質。這屬於行銷 7P 中的哪一項？",
-                options: [
-                    "Physical Evidence（有形展示）",
-                    "Process（流程）",
-                    "Place（通路）",
-                    "Promotion（推廣）"
-                ],
-                answer: 0,
-                explanation: "有形展示（Physical Evidence）包含實體環境、裝潢、包裝等能讓顧客「看得到、摸得到」的品牌質感線索。"
-            },
-            {
-                category: "SWOT 策略分析",
-                question: "某台灣軟體公司觀察到「政府即將針對中小企業發放數位轉型補助」，這在 SWOT 分析中應歸類為哪一個象限？",
-                options: [
-                    "S（內部優勢 Strength）",
-                    "W（內部劣勢 Weakness）",
-                    "O（外部機會 Opportunity）",
-                    "T（外部威脅 Threat）"
-                ],
-                answer: 2,
-                explanation: "政府政策補助屬於企業外部環境帶來的有利條件，因此歸類為「O（外部機會）」。"
-            },
-            {
-                category: "顧客關係經營",
-                question: "根據商業研究，開發一位新客戶的成本，通常是維持一位舊客戶成本的數倍。若想提升舊客回購率，下列哪項指標最值得追蹤？",
-                options: [
-                    "網頁單純點擊數（Clicks）",
-                    "顧客終身價值（CLV）與留存率",
-                    "社群粉專按讚數",
-                    "員工平均加班時數"
-                ],
-                answer: 1,
-                explanation: "顧客終身價值（Customer Lifetime Value）能精準衡量一位顧客長期為企業帶來的總貢獻。"
-            },
-            {
-                category: "領導管理",
-                question: "你的團隊裡有一位資深且能力極強的員工，但近期對新專案明顯缺乏熱情。依據情境領導理論，你最適合採取哪種方式？",
-                options: [
-                    "微管理，每天盯著他的每個步驟",
-                    "直接忽略他，把工作全部分配給別人",
-                    "多傾聽並賦予他決策參與感（支持型領導）",
-                    "只發送 Email 給出更嚴厲的 KPI 警告"
-                ],
-                answer: 2,
-                explanation: "能力高但意願下降的成員，最需要的是被尊重、了解卡關原因並重新點燃參與感，而非微管理。"
-            },
-            {
-                category: "行銷策略",
-                question: "當市場上已經有多家強大競爭者時，品牌最核心的突圍關鍵是什麼？",
-                options: [
-                    "全面降價到比對手都便宜",
-                    "模仿龍頭品牌的廣告與視覺設計",
-                    "在消費者心智中佔領獨特且明確的「定位」",
-                    "一口氣推出 20 種完全不同的副產品"
-                ],
-                answer: 2,
-                explanation: "如經典商管書《定位》所說，行銷不是產品的戰爭，而是「心智認知」的戰爭，找到差異化才能擺脫價格戰。"
-            }
+        // 每日一句商業金句資料與切換邏輯
+        const businessQuotes = [
+            "「策略的本質，在於選擇『不做』什麼。」—— 麥可．波特",
+            "「行銷不是產品的戰爭，而是消費者心智認知的戰爭。」—— 艾．賴茲",
+            "「文化會把策略當早餐吃掉。」—— 彼得．杜拉克",
+            "「理財最重要的不是你有多聰明，而是你的行為是否夠自律。」—— 摩根．豪瑟",
+            "「真正的執行力，來自於把最重要的少數目標做到極致。」—— 克里斯．麥切斯尼"
         ];
-
-        // 測驗狀態變數
-        let currentIndex = 0;
-        let score = 0;
-        let answered = false;
-
-        // Canvas 動態背景粒子（讓畫面保持高級的科技與商業視覺感）
-        let particles = [];
-        function initParticles() {
-            particles = [];
-            for (let i = 0; i < 32; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    vx: (Math.random() - 0.5) * 0.5,
-                    vy: (Math.random() - 0.5) * 0.5,
-                    r: Math.random() * 2.5 + 1
-                });
+        let currentQuoteIdx = 0;
+        document.getElementById('nextQuoteBtn').addEventListener('click', () => {
+            currentQuoteIdx = (currentQuoteIdx + 1) % businessQuotes.length;
+            document.getElementById('dailyQuoteText').textContent = businessQuotes[currentQuoteIdx];
+        });
             }
         }
 
@@ -543,6 +515,8 @@
         function renderQuestion() {
             answered = false;
             const q = quizQuestions[currentIndex];
+            const progressPercent = ((currentIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('quizProgressBar').style.width = `${progressPercent}%`;
             document.getElementById('questionCategory').textContent = q.category;
             document.getElementById('questionNumber').textContent = `Q${currentIndex + 1} / ${quizQuestions.length}`;
             document.getElementById('progressDisplay').textContent = `第 ${currentIndex + 1} / ${quizQuestions.length} 題`;
@@ -651,7 +625,22 @@
             }
         });
         document.getElementById('goToBooksBtn').addEventListener('click', () => {
-            document.getElementById('resultModal').classList.add('hidden');
+            const code = document.getElementById('couponCode').textContent.trim();
+            showToast(`已為你保留折扣碼 ${code}，挑完書就能直接使用！`);
+        });
+
+        // 切換「全部 / 僅顯示我的收藏」
+        document.getElementById('showSavedBtn').addEventListener('click', (e) => {
+            showingSavedOnly = !showingSavedOnly;
+            const btn = e.currentTarget;
+            if (showingSavedOnly) {
+                btn.classList.add('bg-amber-100', 'border-amber-500', 'text-amber-900');
+                btn.classList.remove('bg-white', 'border-slate-300', 'text-slate-700');
+            } else {
+                btn.classList.remove('bg-amber-100', 'border-amber-500', 'text-amber-900');
+                btn.classList.add('bg-white', 'border-slate-300', 'text-slate-700');
+            }
+            renderBooks(document.getElementById('bookCategorySelect').value);
         });
 
         // 綁定書籍分類下拉式選單事件
