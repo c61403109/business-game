@@ -47,7 +47,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-4 text-xs md:text-sm text-slate-300">
-                <span class="hidden sm:inline-block tracking-wider">完成 5 題商業決策，解鎖專屬購書禮遇</span>
+                <span class="hidden sm:inline-block tracking-wider">完成 5 題商業決策，測出你的管理思維等級</span>
                 <a href="#booksSection" class="border border-amber-400/50 hover:border-amber-300 text-amber-300 hover:text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider transition">
                     精選書單
                 </a>
@@ -81,9 +81,6 @@
                 </div>
                 <!-- 書籍類型下拉式選單 -->
                 <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-                    <button id="refreshCoversBtn" type="button" class="bg-white border border-stone-300 hover:border-[#c8102e] text-stone-700 hover:text-[#c8102e] text-sm font-bold rounded-full px-3.5 py-2 shadow-sm transition whitespace-nowrap" title="重新自動搜尋並載入書封">
-                        🔄 自動抓圖
-                    </button>
                     <button id="showSavedBtn" type="button" class="bg-white border border-stone-300 hover:border-amber-500 text-stone-700 text-sm font-bold rounded-full px-4 py-2 shadow-sm transition whitespace-nowrap">
                         ★ 我的收藏 (<span id="savedCount">0</span>)
                     </button>
@@ -192,7 +189,7 @@
                 <!-- 1. 開始畫面覆蓋層 -->
                 <div id="startOverlay" class="relative z-10 text-center text-white px-6 py-10 max-w-xl">
                     <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-3.5 py-1 rounded-full tracking-widest mb-4">5 題精選商業情境</span>
-                    <h3 class="font-serif-title text-2xl md:text-3xl font-bold mb-3 leading-snug">測試你的商業決策力<br>解鎖專屬購書折扣碼</h3>
+                    <h3 class="font-serif-title text-2xl md:text-3xl font-bold mb-3 leading-snug">測試你的商業決策力<br>解鎖專屬好書推薦</h3>
                     <p class="text-slate-300 text-sm md:text-base mb-7 leading-relaxed">
                         涵蓋行銷學 7P、SWOT 策略、領導管理、顧客終身價值與理財心理學。每題答完立即提供實戰商業解析！
                     </p>
@@ -236,15 +233,15 @@
                     <h3 id="resultTitle" class="font-serif-title text-2xl md:text-3xl font-bold mb-2">挑戰完成</h3>
                     <p class="text-slate-300 text-sm mb-5">你的商業決策總分：<span id="finalScore" class="text-amber-400 font-extrabold text-xl mx-1">0</span> / 100 分</p>
 
+                <!-- 3. 測驗結算畫面 -->
+                <div id="resultModal" class="hidden relative z-10 text-center text-white px-6 py-8 max-w-lg w-full">
+                    <div class="text-xs tracking-[0.2em] text-amber-300 font-bold mb-1">CHALLENGE COMPLETE</div>
+                    <h3 id="resultTitle" class="font-serif-title text-2xl md:text-3xl font-bold mb-2">挑戰完成</h3>
+                    <p class="text-slate-300 text-sm mb-5">你的商業決策總分：<span id="finalScore" class="text-amber-400 font-extrabold text-xl mx-1">0</span> / 100 分</p>
+
                     <div class="bg-white/10 backdrop-blur-md border border-amber-400/40 rounded-2xl p-5 mb-5">
-                        <p id="discountLabel" class="text-amber-300 text-sm font-bold mb-2">專屬折扣碼</p>
-                        <div class="flex items-center justify-center gap-2 mb-3">
-                            <span id="couponCode" class="font-mono text-2xl font-extrabold tracking-widest bg-[#0b0f19] text-white px-4 py-1.5 rounded-lg border border-amber-400/50">BWVIP85</span>
-                            <button id="copyCouponBtn" type="button" class="bg-amber-400 hover:bg-amber-300 text-[#0b0f19] text-xs font-bold px-3.5 py-2.5 rounded-lg transition">
-                                複製
-                            </button>
-                        </div>
-                        <p id="resultDesc" class="text-slate-200 text-xs leading-relaxed"></p>
+                        <p id="resultBadge" class="text-amber-300 text-sm font-bold mb-2">決策力等級評估</p>
+                        <p id="resultDesc" class="text-slate-200 text-xs md:text-sm leading-relaxed"></p>
                     </div>
 
                     <div class="flex flex-wrap justify-center gap-3">
@@ -252,7 +249,7 @@
                             再挑戰一次
                         </button>
                         <a href="#booksSection" id="goToBooksBtn" class="bg-[#c8102e] hover:bg-[#dc143c] text-white text-sm font-bold px-6 py-2.5 rounded-full transition">
-                            前往推薦書單使用 ↑
+                            前往推薦書單 ↑
                         </a>
                     </div>
                 </div>
@@ -734,7 +731,7 @@
             document.getElementById('feedbackText').textContent = q.explanation;
 
             document.getElementById('nextBtn').textContent =
-                currentIndex === quizQuestions.length - 1 ? '查看成績與領取折扣碼 →' : '下一題 →';
+                currentIndex === quizQuestions.length - 1 ? '查看成績與閱讀建議 →' : '下一題 →';
             document.getElementById('feedbackBox').classList.remove('hidden');
         }
 
@@ -743,40 +740,25 @@
             document.getElementById('resultModal').classList.remove('hidden');
             document.getElementById('finalScore').textContent = score;
 
-            let title = '', desc = '', discountLabel = '', couponCode = '';
+            let title = '', badge = '', desc = '';
             if (score >= 80) {
                 title = '🏆 頂尖商業決策者';
-                discountLabel = '恭喜解鎖最高禮遇！購書現享 85 折';
-                couponCode = 'BWVIP85';
-                desc = '你的策略思維非常敏銳！推薦閱讀下方商周重磅出版《零規則》或《底層邏輯》，將你的影響力進一步放大。';
+                badge = '決策力評級：S 級（大師水準）';
+                desc = '你的策略思維非常敏銳！推薦閱讀上方商周重磅出版《零規則》或《底層邏輯》，將你的影響力進一步放大。';
             } else if (score >= 40) {
                 title = '🚀 潛力管理新星';
-                discountLabel = '恭喜解鎖專屬優惠！購書現享 9 折';
-                couponCode = 'BWPRO90';
+                badge = '決策力評級：A 級（進階實戰）';
                 desc = '你已經具備不錯的商業基礎。建議搭配《行銷5.0》或《勾癮》，把策略細節打磨得更精準。';
             } else {
                 title = '🌱 商業進階探索者';
-                discountLabel = '恭喜解鎖學習鼓勵金！購書現折 50 元';
-                couponCode = 'BWNEW50';
+                badge = '決策力評級：B 級（成長潛力）';
                 desc = '商業決策需要不斷累積！推薦從《原子習慣》或《致富心態》開始建立核心思維，祝你閱讀愉快。';
             }
 
             document.getElementById('resultTitle').textContent = title;
-            document.getElementById('discountLabel').textContent = discountLabel;
-            document.getElementById('couponCode').textContent = couponCode;
+            document.getElementById('resultBadge').textContent = badge;
             document.getElementById('resultDesc').textContent = desc;
         }
-
-        document.getElementById('copyCouponBtn').addEventListener('click', () => {
-            const code = document.getElementById('couponCode').textContent.trim();
-            const tempInput = document.createElement('textarea');
-            tempInput.value = code;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast(`已成功複製折扣碼：${code}！`);
-        });
 
         document.getElementById('startBtn').addEventListener('click', startGame);
         document.getElementById('overlayStartBtn').addEventListener('click', startGame);
@@ -788,10 +770,6 @@
             } else {
                 endGame();
             }
-        });
-        document.getElementById('refreshCoversBtn').addEventListener('click', () => {
-            showToast('正在為你自動搜尋真實書封，請稍候...');
-            fetchRealBookCovers(true);
         });
 
         document.getElementById('showSavedBtn').addEventListener('click', (e) => {
