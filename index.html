@@ -69,22 +69,30 @@
             </button>
         </section>
 
-        <!-- 區塊一：精選商業好書推薦與購買區 -->
+        <!-- 區塊一：精選商業好書推薦與購買區（支援每週自動輪播 + 下週預告切換） -->
         <section id="booksSection" class="space-y-6 pt-2">
             <div class="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-stone-200">
                 <div>
-                    <span class="text-[11px] uppercase tracking-[0.2em] text-[#c8102e] font-bold block mb-1">Curated Reading List</span>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-[#c8102e] font-bold">Curated Reading List</span>
+                        <span id="weekBadge" class="inline-flex items-center gap-1.5 bg-[#0b0f19] text-amber-300 text-[11px] font-bold px-3 py-0.5 rounded-full shadow-sm tracking-wide">
+                            本週精選（第 1 週）
+                        </span>
+                    </div>
                     <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-[#0b0f19]">
                         精選商業好書推薦
                     </h2>
-                    <p class="text-stone-500 text-sm mt-1">透過右側選單篩選企業經營管理類別，並可直接前往博客來或誠品線上查詢</p>
+                    <p class="text-stone-500 text-sm mt-1">每週自動輪播精選 6 本商管好書，也可隨時點擊右側按鈕預覽下週書單或瀏覽全部</p>
                 </div>
-                <!-- 書籍類型下拉式選單 -->
-                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-                    <button id="showSavedBtn" type="button" class="bg-white border border-stone-300 hover:border-amber-500 text-stone-700 text-sm font-bold rounded-full px-4 py-2 shadow-sm transition whitespace-nowrap">
+                <!-- 書籍類型篩選、預覽下週與收藏清單 -->
+                <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                    <button id="toggleWeekBtn" type="button" class="bg-amber-50 border border-amber-400/80 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-bold rounded-full px-4 py-2 shadow-sm transition whitespace-nowrap">
+                        預覽下週書單 ⇄
+                    </button>
+                    <button id="showSavedBtn" type="button" class="bg-white border border-stone-300 hover:border-amber-500 text-stone-700 text-xs sm:text-sm font-bold rounded-full px-4 py-2 shadow-sm transition whitespace-nowrap">
                         ★ 我的收藏 (<span id="savedCount">0</span>)
                     </button>
-                    <select id="bookCategorySelect" class="flex-1 sm:flex-initial bg-white border border-stone-300 text-stone-800 text-sm font-semibold rounded-full px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 cursor-pointer">
+                    <select id="bookCategorySelect" class="flex-1 sm:flex-initial bg-white border border-stone-300 text-stone-800 text-xs sm:text-sm font-semibold rounded-full px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 cursor-pointer">
                         <option value="all">全部書籍類型</option>
                         <option value="顧客關係經營">顧客關係經營</option>
                         <option value="趨勢洞察">趨勢洞察</option>
@@ -98,7 +106,7 @@
 
             <!-- 書籍卡片網格（手機 1 欄，平板 2 欄，電腦 3 欄） -->
             <div id="bookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                <!-- 這裡的內容會由下方的 JavaScript 自動產生，方便你以後新增或修改書單 -->
+                <!-- 這裡的內容會由下方的 JavaScript 自動產生 -->
             </div>
         </section>
 
@@ -266,9 +274,10 @@
     <!-- JavaScript 核心邏輯 -->
     <script>
         /* ==========================================
-           第一部分：推薦書單資料（以台灣繁體中文暢銷商管書為主，優先抓取繁中版書封）
+           第一部分：每週輪播書庫（共 12 本台灣繁體中文暢銷商管書，分 A/B 兩組每週自動切換）
            ========================================== */
-        const recommendedBooks = [
+        const allBooksPool = [
+            // --- A 組：第 1、3、5... 單數週 ---
             {
                 title: "底層邏輯：看清這個世界的底牌",
                 searchQuery: "底層邏輯 劉潤",
@@ -358,8 +367,141 @@
                 coverImage: "",
                 booksLink: "https://search.books.com.tw/search/query/key/%E5%8B%BE%E7%99%AE/cat/all",
                 esliteLink: "https://www.eslite.com/Search?keyword=%E5%8B%BE%E7%99%AE"
+            },
+
+            // --- B 組：第 2、4、6... 雙數週（下週預告書單） ---
+            {
+                title: "原則：生活和工作",
+                searchQuery: "原則 瑞達利歐",
+                fallbackQuery: "Principles Ray Dalio",
+                isbn: "9789869581783",
+                tag: "領導管理",
+                author: "瑞．達利歐（商業周刊）",
+                price: "NT$ 500",
+                summary: "商業周刊暢銷經典！全球最大避險基金橋水創辦人分享建立「創意擇優」組織與決策的系統化原則。",
+                coverText: "原則",
+                coverColor: "0f172a",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%8E%9F%E5%89%87%20%E9%81%94%E5%88%A9%E6%AD%90/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%8E%9F%E5%89%87%20%E9%81%94%E5%88%A9%E6%AD%90"
+            },
+            {
+                title: "納瓦爾寶典：從白手起家到財務自由，矽谷傳奇創投家的投資哲學與人生智慧",
+                searchQuery: "納瓦爾寶典",
+                fallbackQuery: "The Almanack of Naval Ravikant",
+                isbn: "9789863987697",
+                tag: "理財投資",
+                author: "艾瑞克．喬根森（天下雜誌）",
+                price: "NT$ 420",
+                summary: "教你如何善用程式碼、媒體與槓桿效應累積長期財富，同時保持清醒判斷力與內心平靜。",
+                coverText: "納瓦爾寶典",
+                coverColor: "065f46",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E7%B4%8D%E7%93%A6%E7%88%BE%E5%AF%B6%E5%85%B8/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E7%B4%8D%E7%93%A6%E7%88%BE%E5%AF%B6%E5%85%B8"
+            },
+            {
+                title: "從0到1：打開世界運作的未知祕密，在意想不到之處發現價值",
+                searchQuery: "從0到1 彼得提爾",
+                fallbackQuery: "Zero to One Peter Thiel",
+                isbn: "9789862419656",
+                tag: "趨勢洞察",
+                author: "彼得．提爾（天下雜誌）",
+                price: "NT$ 350",
+                summary: "PayPal 共同創辦人創業聖經！提醒企業家避開紅海競爭，創造獨一無二的創新價值與壟斷優勢。",
+                coverText: "從 0 到 1",
+                coverColor: "1d4ed8",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%BE%9E0%E5%88%B01/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%BE%9E0%E5%88%B01"
+            },
+            {
+                title: "關鍵對話：如何高效能溝通，化解衝突、創造雙贏",
+                searchQuery: "關鍵對話",
+                fallbackQuery: "Crucial Conversations",
+                isbn: "9789861756578",
+                tag: "人資管理",
+                author: "派特森等（方智出版）",
+                price: "NT$ 380",
+                summary: "面對高風險、高情緒的職場談判與跨部門衝突，教你保持心理安全感並達成實質共識。",
+                coverText: "關鍵對話",
+                coverColor: "6d28d9",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E9%97%9C%E9%8D%B5%E5%B0%8D%E8%A9%B1/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E9%97%9C%E9%8D%B5%E5%B0%8D%E8%A9%B1"
+            },
+            {
+                title: "先問，為什麼？：顛覆慣性思考的黃金圈理論，啟動你的感召領導力",
+                searchQuery: "先問為什麼",
+                fallbackQuery: "Start With Why Simon Sinek",
+                isbn: "9789869610018",
+                tag: "行銷策略",
+                author: "賽門．西奈克（天下雜誌）",
+                price: "NT$ 380",
+                summary: "解析蘋果與偉大企業如何透過「黃金圈（Why → How → What）」打動人心、建立長期品牌認同。",
+                coverText: "先問為什麼",
+                coverColor: "be123c",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%85%88%E5%95%8F%E7%82%BA%E4%BB%80%E9%BA%BC/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%85%88%E5%95%8F%E7%82%BA%E4%BB%80%E9%BA%BC"
+            },
+            {
+                title: "峰值體驗：洞察隱而未現的需求，掌握關鍵時刻，讓顧客一次就愛上你",
+                searchQuery: "峰值體驗 汪志謙",
+                fallbackQuery: "峰值體驗",
+                isbn: "9789865509316",
+                tag: "顧客關係經營",
+                author: "汪志謙（時報出版）",
+                price: "NT$ 450",
+                summary: "台灣實戰行銷顧問力作！教你設計顧客旅程中的關鍵時刻（MOT），大幅提升轉換率與回購率。",
+                coverText: "峰值體驗",
+                coverColor: "c2410c",
+                coverImage: "",
+                booksLink: "https://search.books.com.tw/search/query/key/%E5%B3%B0%E5%80%BC%E9%AB%94%E9%A9%97/cat/all",
+                esliteLink: "https://www.eslite.com/Search?keyword=%E5%B3%B0%E5%80%BC%E9%AB%94%E9%A9%97"
             }
         ];
+
+        // 計算今年是第幾週（ISO 週數概念）
+        function getCurrentWeekNumber() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 1);
+            const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+            return Math.ceil((diffDays + start.getDay() + 1) / 7);
+        }
+
+        const currentWeekNumber = getCurrentWeekNumber();
+        // weekViewMode: 'thisWeek'（本週精選）、'nextWeek'（下週預告）、'all'（全部 12 本）
+        let weekViewMode = 'thisWeek';
+
+        function getDisplayedBookPool() {
+            if (weekViewMode === 'all') {
+                return allBooksPool;
+            }
+            const isEvenWeek = currentWeekNumber % 2 === 0;
+            const useSecondHalf = weekViewMode === 'thisWeek' ? isEvenWeek : !isEvenWeek;
+            return useSecondHalf ? allBooksPool.slice(6, 12) : allBooksPool.slice(0, 6);
+        }
+
+        function updateWeekBadgeAndButton() {
+            const badge = document.getElementById('weekBadge');
+            const toggleBtn = document.getElementById('toggleWeekBtn');
+            if (!badge || !toggleBtn) return;
+
+            if (weekViewMode === 'thisWeek') {
+                badge.textContent = `本週精選（第 ${currentWeekNumber} 週）`;
+                badge.className = 'inline-flex items-center gap-1.5 bg-[#0b0f19] text-amber-300 text-[11px] font-bold px-3 py-0.5 rounded-full shadow-sm tracking-wide';
+                toggleBtn.textContent = '預覽下週書單 ⇄';
+            } else if (weekViewMode === 'nextWeek') {
+                badge.textContent = `下週預告（第 ${currentWeekNumber + 1} 週）`;
+                badge.className = 'inline-flex items-center gap-1.5 bg-[#c8102e] text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow-sm tracking-wide';
+                toggleBtn.textContent = '查看全部 12 本 ⇄';
+            } else {
+                badge.textContent = `完整書庫（共 ${allBooksPool.length} 本）`;
+                badge.className = 'inline-flex items-center gap-1.5 bg-amber-600 text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow-sm tracking-wide';
+                toggleBtn.textContent = '回到本週精選 ⇄';
+            }
+        }
 
         // 協助從 Google Books API 尋找有附封面縮圖的書籍
         async function queryGoogleBooksCover(query) {
@@ -381,11 +523,10 @@
             return "";
         }
 
-        // 透過多重來源自動抓取書籍封面（1. 繁中 ISBN -> 2. 繁中關鍵字 -> 3. 外文原版備援 -> 4. Open Library 備援）
+        // 自動抓取書籍封面
         async function fetchRealBookCovers() {
-            for (const book of recommendedBooks) {
+            for (const book of allBooksPool) {
                 let cover = "";
-
                 if (book.isbn) {
                     cover = await queryGoogleBooksCover(`isbn:${book.isbn}`);
                 }
@@ -398,7 +539,6 @@
                 if (!cover && book.isbn) {
                     cover = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg?default=false`;
                 }
-
                 if (cover) {
                     book.coverImage = cover;
                     renderBooks(document.getElementById('bookCategorySelect').value);
@@ -455,7 +595,10 @@
             const bookGrid = document.getElementById('bookGrid');
             if (!bookGrid) return;
 
-            const filtered = recommendedBooks.filter(book => {
+            // 若開啟「只看我的收藏」，則從完整 12 本書庫中篩選
+            const sourcePool = showingSavedOnly ? allBooksPool : getDisplayedBookPool();
+
+            const filtered = sourcePool.filter(book => {
                 const matchCategory = category === 'all' || book.tag === category;
                 const matchSaved = !showingSavedOnly || savedBookIsbns.has(book.isbn);
                 return matchCategory && matchSaved;
@@ -465,7 +608,7 @@
                 bookGrid.innerHTML = `
                     <div class="col-span-full text-center py-12 text-stone-400 bg-white rounded-2xl border border-dashed border-stone-300">
                         <p class="text-base font-medium mb-1">目前沒有符合條件的書籍</p>
-                        <p class="text-xs">可以切換分類或點擊上方書籍的「☆ 收藏」加入清單。</p>
+                        <p class="text-xs">可以切換分類、預覽其他週書單或點擊「☆ 收藏」加入清單。</p>
                     </div>
                 `;
                 return;
@@ -744,6 +887,7 @@
             document.getElementById('resultDesc').textContent = desc;
         }
 
+        // 事件監聽綁定
         document.getElementById('startBtn').addEventListener('click', startGame);
         document.getElementById('overlayStartBtn').addEventListener('click', startGame);
         document.getElementById('restartBtn').addEventListener('click', startGame);
@@ -754,6 +898,22 @@
             } else {
                 endGame();
             }
+        });
+
+        // 切換「本週精選 → 下週預告 → 全部 12 本」
+        document.getElementById('toggleWeekBtn').addEventListener('click', () => {
+            if (weekViewMode === 'thisWeek') {
+                weekViewMode = 'nextWeek';
+                showToast(`已切換至下週預告（第 ${currentWeekNumber + 1} 週）`);
+            } else if (weekViewMode === 'nextWeek') {
+                weekViewMode = 'all';
+                showToast('已顯示全部 12 本精選書庫');
+            } else {
+                weekViewMode = 'thisWeek';
+                showToast(`已回到本週精選（第 ${currentWeekNumber} 週）`);
+            }
+            updateWeekBadgeAndButton();
+            renderBooks(document.getElementById('bookCategorySelect').value);
         });
 
         document.getElementById('showSavedBtn').addEventListener('click', (e) => {
@@ -776,6 +936,7 @@
         window.addEventListener('resize', resizeCanvas);
 
         window.onload = function() {
+            updateWeekBadgeAndButton();
             renderBooks();
             fetchRealBookCovers();
             resizeCanvas();
